@@ -191,3 +191,21 @@ body.reading .unitBuddy{display:none}
 .libCount{min-height:32px}
 .courseDone progress{width:30%}
 }
+[dir=rtl] :is(.study,.card,.example,#response) :is(p,li,.big){line-height:1.95;letter-spacing:normal}
+[dir=rtl] bdi[dir=ltr]{unicode-bidi:isolate;letter-spacing:normal;font-family:system-ui,sans-serif;font-weight:550}
+.pdfZoom,.expandViz{margin:10px 0;display:block;width:fit-content}
+dialog.largeDiagram{width:min(1050px,96vw);max-width:96vw;max-height:92dvh;overflow:auto;padding:clamp(12px,3vw,36px)}
+.largeDiagram::backdrop{background:#101530bb}
+.example .vCanvas{background:#f5f8ff;color:#192143;border:1px solid #b3c3e7;border-radius:16px;padding:clamp(10px,2vw,22px);overflow:auto;container-type:inline-size}
+.vCanvas :is(.vRoute span,.cells div,.vBits b,.screen td,.screen th,.fieldMap span){color:#192143;background:white;border:1.5px solid #8699c4;font:700 15px/1.55 system-ui,sans-serif}
+.vCanvas .vRoute span{padding:10px 14px;border-radius:12px}
+.vCanvas :is(.vRoute i,.vDown,.vMath){color:#2848a8;font-size:17px}
+.vCanvas .screen table{margin:auto;border-spacing:4px}
+.vCanvas .screen th{background:#dfebff}
+.vCanvas .screen .wait{background:#ffca78;color:#512807}
+.vCanvas .vOne{background:#c8e6ff!important}
+.vCanvas :is(.vRoute,.cells,.vBits,.fieldMap,.screen) :is(.vActive,.lit),.vCanvas .fieldMap span:first-child{background:#2348b3!important;color:#fff;border-color:#10265a}
+.largeDiagram .example p{font-size:1.2rem;line-height:1.85}
+.largeDiagram .vCanvas{padding-block:38px}
+.largeDiagram .vCanvas :is(.vRoute span,.cells div,.vMath,.vBits b,td,th){font-size:clamp(15px,2vw,23px)}
+@container(max-width:490px){.vCanvas .vRoute{flex-direction:column}.vRoute i{transform:rotate(90deg)}.vCanvas .vBits b{padding:3px;min-width:0}.vCanvas .screen :is(td,th){font-size:12px;padding:6px 3px}.vCanvas .screen table{border-spacing:1px}}

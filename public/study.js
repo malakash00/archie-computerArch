@@ -17,7 +17,7 @@ const unit=groups.findLastIndex(g=>g[0]<=n),g=groups[unit],end=(groups[unit+1]?.
 s.last=jump(n).slice(1);save()
 let nodes=groups.map((a,j)=>'<a href="'+jump(a[0])+'" class="'+(j===unit?'selected':'')+'"><bdi>'+a[0]+' · </bdi>'+esc(a[1+s.ar])+'</a>').join('')
 const controls=row(n>1?link(jump(n-1).slice(1),t('Previous','السابق')):'','<label>'+t('Page ','صفحة ')+'<select id="slideNum" onchange="location.hash=\''+jump('')+'\'+this.value">'+Array.from({length:max},(_,j)=>'<option '+(j+1===n?'selected':'')+'>'+(j+1)+'</option>').join('')+'</select> <bdi>/ '+max+'</bdi></label>',n<max?link(jump(n+1).slice(1),t('Next','التالي'),'primary'):'',btn(t('Ask about this page','اسألي عن الصفحة'),'ask(chapters["'+k+'"]['+unit+'][3+s.ar])'))
-let img=source?'<a href="local/'+k+'-'+n+'.jpg" target="_blank" rel="noopener"><img class="original" alt="'+esc(source.name)+' p.'+n+'" src="local/'+k+'-'+n+'.jpg"></a><small>'+esc(source.name)+' · p.'+n+'</small><details><summary>'+t('Extracted text · check equations in image','النص المستخرج · راجعي المعادلات من الصورة')+'</summary>'+pre(raw)+'</details>':''
+let img=source?'<a href="local/'+k+'-'+n+'.jpg" target="_blank" rel="noopener"><img class="original" alt="'+esc(source.name)+' p.'+n+'" src="local/'+k+'-'+n+'.jpg"></a><a class="btn pdfZoom" target="_blank" rel="noopener" href="'+url(refs.indexOf(source))+'#page='+n+'&zoom=page-width">'+t('Open full-resolution PDF','كبّري السلايد في الـ PDF')+'</a><small dir="auto">'+esc(source.name)+' · p.'+n+'</small><details><summary>'+t('Extracted text · check equations in image','النص المستخرج · راجعي المعادلات من الصورة')+'</summary>'+pre(raw)+'</details>':''
 let relatedQ=bank.filter(q=>q.ref>=g[0]&&q.ref<=end&&q.i===i&&!l)
 let exercise=relatedQ.length?question(relatedQ.find(q=>q.ref===n)||relatedQ[0]):''
 let nextLab=l?related[i]-1:i
@@ -40,11 +40,11 @@ function visualTopic(k,n){
 }
 function visualExample(k,n){
  const key=visualTopic(k,n)
- return '<details class="illustrate" open><summary>'+glyph(4)+t('Try a visual example','جرّبيها بالرسم')+'</summary><div class="example" data-key="'+key+'">'+visualFrame(key,0)+'</div></details>'
+ return '<details class="illustrate" open><summary>'+glyph(4)+t('Try a visual example','جرّبيها بالرسم')+'</summary><button class="expandViz" onclick="zoomExample(this)">⛶ '+t('Expand diagram','كبّري الرسمة')+'</button><div class="example" data-key="'+key+'">'+visualFrame(key,0)+'</div></details>'
 }
 function changeFrame(el,index){
  let area=el.closest('.example'),key=area.dataset.key
- area.innerHTML=visualFrame(key,index)
+ area.innerHTML=visualFrame(key,index);mixText(area)
  area.querySelector('[aria-pressed="true"]').focus({preventScroll:true})
 }
 function visualFrame(key,index){
@@ -56,7 +56,7 @@ function visualFrame(key,index){
  switch(key){
  case 'memory':{
  let states=[[50,80,30],[50,80,30],[50,70,30]]
- set(['Read 200','Read 300','Write 70'],route(j===2?['MDR = 70','Write','M[300]']:['MAR = '+(j?300:200),'Read','MDR = '+(j?80:50)],2)+'<div class="cells" dir="ltr">'+states[j].map((x,h)=>'<div class="'+(h===(j?1:0)?'vActive':'')+'"><small>@'+[200,300,400][h]+'</small>'+x+'</div>').join('')+'</div>',j===2?t('Only the cell at address 300 changes. MDR supplies its new value.','اتغيرت بس الخانة ٣٠٠. القيمة الجديدة جاية من MDR.'):t('The address selects the highlighted cell. Reading copies the value without changing it.','العنوان بيختار الخانة الملوّنة. القراءة بتنسخ القيمة من غير ما تغيّرها.'));break}
+ set(['Read 200','Read 300','Write 70'],route(j===2?['MDR = 70','Write','M[300]']:['MAR = '+(j?300:200),'Read','MDR = '+(j?80:50)],2)+'<div class="cells" dir="ltr">'+states[j].map((x,h)=>'<div class="'+(h===(j?1:0)?'vActive':'')+'"><small>@'+[200,300,400][h]+'</small>'+x+'</div>').join('')+'</div>',j===2?t('Only the cell at address 300 changes. MDR supplies its new value.','بصي على العنوان 300. لما عملنا Write، خدنا القيمة 70 من الـ MDR وحطّيناها مكان 80. باقي الذاكرة زي ما هي.'):t('The address selects the highlighted cell. Reading copies the value without changing it.','الـ MAR بيحدّد عنوان الخانة اللي هنقراها. الـ MDR بياخد نسخة من قيمتها، والقيمة الأصلية بتفضل في مكانها.'));break}
  case 'bits':case 'shift':case 'alu':{
  const a=key==='bits'?['11110011','00000001','00000001']:key==='shift'?['10100101','01001010','01010010','11010010','11010010']:['0101','0011','1100','0010']
  const labels=key==='bits'?['0xF3','Mask 1','AND']:key==='shift'?['Input','SLL','SRL','SRA','ROR']:['A = 5','B = 3','NOT B','A − B']
@@ -64,8 +64,8 @@ function visualFrame(key,index){
  set(labels,(j?bits(a[0])+'<div class="vDown">↓ '+labels[j]+'</div>':'')+bits(a[j],key==='bits'?7:-1),text[j]);break}
  case 'time':{
  let x=[1,2,10,100][j],time=20+80/x
- set(['1×','2×','10×','100×'],'<div class="speed" dir="ltr"><i></i><b style="width:'+80/x+'%"></b></div><div class="vMath">20 + 80 / '+x+' = '+time+' s</div>',t('Orange stays fixed at 20 seconds. Only the blue part gets faster. Overall speedup is ','البرتقالي ثابت ٢٠ ثانية. الأزرق بس اللي بيتحسن. التسريع الكلي ')+(100/time).toFixed(2)+'×');break}
- case 'swap':set(['Before','Clock ↑'],route(['R1 = '+(j?3:8),'⇄','R2 = '+(j?8:3)],j?2:0),t('R1 ← R2 and R2 ← R1 sample old values on the same clock edge.','الاتنين بيقروا القيم القديمة في نفس النبضة فبيتبادلوا القيم.'));break
+ set(['1×','2×','10×','100×'],'<div class="speed" dir="ltr"><i></i><b style="width:'+80/x+'%"></b></div><div class="vMath">20 + 80 / '+x+' = '+time+' s</div>',t('Orange stays fixed at 20 seconds. Only the blue part gets faster. Overall speedup is ','الجزء البرتقالي بياخد 20 ثانية مهما سرّعنا الجزء الأزرق. عشان نجيب الـ speedup، بنقسم الوقت القديم على الجديد. الناتج ')+(100/time).toFixed(2)+'×');break}
+ case 'swap':set(['Before','Clock ↑'],route(['R1 = '+(j?3:8),'R2 = '+(j?8:3)],j?1:0).replace('→','⇄'),t('R1 ← R2 and R2 ← R1 sample old values on the same clock edge.','تخيّلي إننا صوّرنا القيم قبل الـ clock edge. كل register بياخد قيمة التاني من الصورة دي، فالقيم بتتبدّل من غير ما نضيّع واحدة منهم.'));break
  case 'bus':set(['00','01','10','11'],route(['ABCD'[j]+' = '+[6,3,5,9][j],'4:1 MUX','Bus = '+[6,3,5,9][j]],0),t('Two select bits pick one source. Changing the selector leaves every source intact.','بتّين اختيار بيحددوا المصدر. تغيير الاختيار مش بيغيّر قيمة أي مصدر.'));break
  case 'format':{
  let fields=[['op 6','rs 5','rt 5','rd 5','sh 5','fn 6'],['op 6','rs 5','rt 5','imm 16'],['op 6','target 26']][j]
@@ -80,10 +80,35 @@ function visualFrame(key,index){
  set(a,route(a,j),t(...info[j]));break}
  case 'pipe':{
  let rows=[['IF','ID','EX','MEM','WB'],['','IF','ID',...(j?['stall']:[]),'EX','MEM','WB']]
- set([t('Independent','مستقلة'),t('Load-use','بعد التحميل')],'<div class="screen"><table><tr><th></th>'+rows[1].map((_,i)=>'<th>'+(i+1)+'</th>').join('')+'</tr>'+rows.map((r,i)=>'<tr><th>I'+(i+1)+'</th>'+r.map(x=>'<td class="'+(x==='stall'?'wait':x==='EX'?'lit':'')+'">'+x+'</td>').join('')+'</tr>').join('')+'</table></div>',j?t('With forwarding, I2 waits one cycle for the load result at the end of MEM.','حتى مع forwarding بنستنى دورة لأن نتيجة التحميل تجهز آخر MEM.'):t('Five stages, two independent instructions. The second finishes in cycle six.','خمس مراحل وتعليمتين مستقلين. التانية تخلص في السادسة.'));break}
+ set([t('Independent','مستقلة'),t('Load-use','بعد التحميل')],'<div class="screen"><table><tr><th></th>'+rows[1].map((_,i)=>'<th>'+(i+1)+'</th>').join('')+'</tr>'+rows.map((r,i)=>'<tr><th>I'+(i+1)+'</th>'+r.map(x=>'<td class="'+(x==='stall'?'wait':x==='EX'?'lit':'')+'">'+x+'</td>').join('')+'</tr>').join('')+'</table></div>',j?t('With forwarding, I2 waits one cycle for the load result at the end of MEM.','بصي على الـ stall بالبرتقالي. التعليمة التانية محتاجة نتيجة الـ load، ودي مش بتجهز غير آخر مرحلة MEM. عشان كده بنستنى cycle واحدة حتى مع الـ forwarding.'):t('Five stages, two independent instructions. The second finishes in cycle six.','اقري الجدول من الشمال لليمين. كل عمود بيمثّل cycle واحدة. التعليمة التانية بدأت بعد الأولى على طول، فالاتنين خلصوا في 6 cycles بدل 10.'));break}
  case 'parallel':set(['SISD','SIMD','MISD','MIMD'],route([j>1?'Many instructions':'One instruction',j%2?'Many data streams':'One data stream'],j%2),t('Count instruction streams first, then data streams.','عدّي مسارات الأوامر الأول وبعدها مسارات البيانات.'));break
  case 'cache':set(['① A','② B','③ A','④ C'],route(['Request '+ 'ABAC'[j],j===2?'HIT':'MISS',['1 / 1','2 / 2','2 / 3','3 / 4'][j]+' misses'],1),t('Two lines, initially empty. A and C share a line, B occupies the other. Only the third access hits.','سطرين فاضيين. A وC على نفس السطر وB على التاني. الطلب التالت بس هو اللي لقى البلوك.'));break
  }
  return '<div class="vizPick">'+names.map((x,h)=>'<button aria-pressed="'+(j===h)+'" onclick="changeFrame(this,'+h+')">'+x+'</button>').join('')+'</div><div aria-live="polite"><div class="vCanvas">'+diagram+'</div><p>'+reason+'</p></div>'
 }
 
+function mixText(root){
+ if(!s.ar)return
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
+ const nodes=[]
+ while(walker.nextNode()){
+  const n=walker.currentNode
+  if(!n.parentElement.closest('bdi,pre,code,svg,select,textarea,script,style,[dir=ltr],.screen,.vCanvas')&&/[ء-ي]/.test(n.data)&&/[A-Za-z]/.test(n.data))nodes.push(n)
+ }
+ const token=/([A-Za-z$][A-Za-z0-9_$]*(?:[.][A-Za-z0-9]+)*(?:[ \t]+(?:[A-Za-z$][\w$]*|[0-9]+|[+=<>→←×*\/-](?=\s*[A-Za-z0-9$])))*)/g
+ for(const n of nodes)n.replaceWith(...n.data.split(token).map((v,i)=>{
+  if(!(i%2))return v
+  const b=document.createElement('bdi');b.dir='ltr';b.textContent=v;return b
+ }))
+}
+function zoomExample(button){
+ const box=button.nextElementSibling
+ const modal=document.createElement('dialog')
+ modal.className='largeDiagram'
+ const close=document.createElement('button')
+ close.textContent=t('× Close','× إغلاق')
+ close.onclick=()=>modal.close()
+ modal.append(close,box);document.body.append(modal)
+ modal.onclose=()=>{button.after(box);modal.remove();button.focus({preventScroll:true})}
+ modal.showModal()
+}

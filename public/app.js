@@ -145,7 +145,7 @@ document.body.classList.toggle('lesson',page===2||page===3);document.documentEle
 $('header').innerHTML=studioHeader()
 $('footer').innerHTML=btn('◷ <span id="time"></span>','focusBox()')+btn('✧ ARCHIE','ask(selected)','primary')
 main.innerHTML=(!page||([2,3].includes(page)&&id>=0)?'':deskData(page)?deskBanner(page):page?'<h1>'+title(page)+'</h1>':'')+'<div id="view"></div>'
-;[home,road,shelf,shelf,sim,practice,questions,cards,exam,tutor,library,formulas,mistakes,awards,planner,settings][page]();studioLayout();crossLinks();formatInputs()
+;[home,road,shelf,shelf,sim,practice,questions,cards,exam,tutor,library,formulas,mistakes,awards,planner,settings][page]();studioLayout();crossLinks();formatInputs();mixText(main)
 tick()
 }
 const show=x=>$('#view').innerHTML=x,popup=x=>{dialog.innerHTML=btn('× '+t('Close','إغلاق'),'dialog.close()')+'<hr>'+x;dialog.showModal()},unitLink=(i,l=false)=>link((l?3:2)+'/'+i,(l?'P':'L')+(i+1)+' · '+label(i,l)),next=()=>weak().find(i=>!s.done['L'+(i+1)])??weak()[0]
