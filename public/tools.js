@@ -4,7 +4,7 @@ function rememberFile(j){
 }
 function downloadPair(j){
  const f=files[j],word=encodeURI(url(j)),pdf=word.replace(/\.docx$/i,'.pdf')
- const fileLink=(path,ext)=>'<a class="downloadChip" href="'+path+'" download="'+esc(f.name.replace(/\.docx$/i,'.'+ext))+'" onclick="rememberFile('+j+')" aria-label="'+esc(f.name)+' '+ext+'">'+(ext==='pdf'?'PDF':'Word')+'</a>'
+ const fileLink=(path,ext)=>'<a class="downloadChip" href="'+path+'?v=17" download="'+esc(f.name.replace(/\.docx$/i,'.'+ext))+'" onclick="rememberFile('+j+')" aria-label="'+esc(f.name)+' '+ext+'">'+(ext==='pdf'?'PDF':'Word')+'</a>'
  return '<span class="downloadPair" dir="ltr">'+fileLink(pdf,'pdf')+fileLink(word,'docx')+'</span>'
 }
 function studyProgress(){
@@ -15,7 +15,7 @@ function preview(j,p=0){
  let f=files[j];if(!f)return
  rememberFile(j)
  if(f.url){
- const pdf=encodeURI(url(j)).replace(/\.docx$/i,'.pdf')
+ const pdf=encodeURI(url(j)).replace(/\.docx$/i,'.pdf?v=17')
  return popup('<h2 dir="auto">'+esc(f.name.replace(/\.docx$/i,''))+'</h2>'+row(downloadPair(j),'<a href="'+pdf+'" target="_blank" rel="noopener">'+t('Open PDF','افتحي الـ PDF')+'</a>')+'<iframe title="PDF" src="'+pdf+'"></iframe>')
  }
  const content='<iframe title="PDF" src="'+url(j)+'#page='+(p+1)+'"></iframe>'
@@ -33,7 +33,7 @@ function library(){
  '<nav class="libTabs">'+Object.entries(groups).map(([v,x])=>btn(x,'libSwitch("'+v+'")',category===v?'primary':'')).join('')+'</nav>'+
  '<details class="libFilter" '+(libUnit||libFormat||layout||s.az?'open':'')+'><summary>'+t('Filter, sort & download','فلترة وترتيب وتحميل')+'</summary><div class="libControls">'+row('<select aria-label="Unit" onchange="libUnit=+this.value;results()">'+choices([t('All units','كل الوحدات'),...units.map((_,i)=>i+1+' · '+label(i,category==='lab'||category==='answers'))],libUnit)+'</select>',
  '<select aria-label="Format" onchange="libFormat=this.value;results()">'+['','Original','English','Masry','Word'].map((x,i)=>'<option value="'+x+'" '+(libFormat===x?'selected':'')+'>'+[t('All formats','كل الصيغ'),t('Original PDFs','ملفات PDF الأصلية'),'Notes · English','مذكرات · مصري','Word'][i]+'</option>').join('')+'</select>',
- btn(s.az?t('Course order','ترتيب المادة'):'A–Z','s.az=!s.az;save();library()'),btn(layout?t('List','قائمة'):t('Grid','كروت'),'layout=!layout;library()'))+'<a href="local/Notes.zip" download>↓ '+t('All notes','كل الملخصات')+'</a></div></details>'+
+ btn(s.az?t('Course order','ترتيب المادة'):'A–Z','s.az=!s.az;save();library()'),btn(layout?t('List','قائمة'):t('Grid','كروت'),'layout=!layout;library()'))+'<a href="local/Notes.zip?v=17" download>↓ '+t('All 45 Word notes','كل الملخصات')+'</a></div></details>'+
  '<div id="results"></div>'+studyProgress())
  results()
 }
@@ -75,7 +75,7 @@ function results(){
  const part=rows.filter(x=>x.lab===side)
  if(!part.length)continue
  let route=(side?'P':'L')+n
- if(n)body+='<div class="libSide">'+unitLink(n-1,side)+'<a download href="local/'+route+'.zip">↓ '+t('Unit pack','الحزمة')+' ZIP</a></div>'
+ if(n)body+='<div class="libSide">'+unitLink(n-1,side)+'<a download href="local/'+route+'.zip?v=17">↓ '+t('Unit pack','الحزمة')+' ZIP</a></div>'
  body+='<div class="'+(layout?'libTiles':'libRows')+'">'+part.map(resource).join('')+'</div>'
  }
  out+='<details class="folder" '+(term||groups.size===1||key===initial?'open':'')+'><summary onclick="openFolder=\''+key+'\'"><span class="folderNo">'+(n?String(n).padStart(2,'0'):glyph(key==='exam'?8:key==='ref'?10:11))+'</span><strong>'+head+'</strong><small>'+rows.length+' '+t('files','ملفات')+'</small></summary>'+body+'</details>'

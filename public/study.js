@@ -21,7 +21,7 @@ let img=source?'<a href="local/'+k+'-'+n+'.jpg" target="_blank" rel="noopener"><
 let relatedQ=bank.filter(q=>q.ref>=g[0]&&q.ref<=end&&q.i===i&&!l)
 let exercise=relatedQ.length?question(relatedQ.find(q=>q.ref===n)||relatedQ[0]):''
 let nextLab=l?related[i]-1:i
-return '<section class="card study">'+controls+bar(n/max)+'<details><summary>'+t('Chapter contents','فهرس الشرح')+'</summary><nav class="toc">'+nodes+'</nav></details><div class="spread"><div>'+guideCard(k,n)+img+'</div><article><small>'+t('Explanation · pp. ','شرح الصفحات ')+g[0]+'–'+end+'</small><h2>'+g[1+s.ar]+'</h2><p class="big">'+g[3+s.ar]+'</p>'+pageNote(k,n)+visualExample(k,n)+row(link('4/'+nextLab,title(4)),source?'<a class="btn" href="local/'+k+'.zip" download>↓ '+k+'.zip</a>':'')+'</article></div>'+(l?solutionView(i):'')+exercise+'</section>'
+return '<section class="card study">'+controls+bar(n/max)+'<details><summary>'+t('Chapter contents','فهرس الشرح')+'</summary><nav class="toc">'+nodes+'</nav></details><div class="spread"><div>'+guideCard(k,n)+img+'</div><article><small>'+t('Explanation · pp. ','شرح الصفحات ')+g[0]+'–'+end+'</small><h2>'+g[1+s.ar]+'</h2><p class="big">'+g[3+s.ar]+'</p>'+pageNote(k,n)+visualExample(k,n)+row(link('4/'+nextLab,title(4)),source?'<a class="btn" href="local/'+k+'.zip?v=17" download>↓ '+k+'.zip</a>':'')+'</article></div>'+(l?solutionView(i):'')+exercise+'</section>'
 }
 function pageNote(k,n){let entry=window.notesByPage?.[k]?.[n-1];return entry?'<div class="tip"><strong>'+t('On this page','في الصفحة دي')+'</strong><p>'+esc(entry[s.ar])+'</p></div>':''}
 function crossLinks(){
