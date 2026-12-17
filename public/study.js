@@ -34,12 +34,16 @@ function crossLinks(){
 
 
 function visualTopic(k,n){
+ if(k==='L6'&&n===34||k==='L8'&&[7,45,46].includes(n))return 'branchCheck'
+ if(k==='P4'&&n===2)return 'shift'
+ if(k==='P9'&&n===4)return 'baseline'
+ if(k==='L9'&&n>=33&&n<=35)return 'multiplyTime'
  const i=+k.slice(1),lab=k.startsWith('P')
  if(lab)return ['bits','time','bus',n===3?'shift':'alu','loop',n===3?'loop':n===2?'shift':'bits','array','address','pipe','call'][i-1]
  return ['memory','time',n<21?'swap':n<31?'bus':'alu',n<15?'alu':n<21?'shift':'format',n<15?'loop':'format','address',n<14?'array':'path','path',n<12?'fetch':'pipe',n<9?'interrupt':n<28?'parallel':'cache'][i-1]
 }
 function visualExample(k,n){
- const key=visualTopic(k,n)
+ const key=k==='L9'&&n>=12&&n!==29&&![31,32,33,34,35].includes(n)?'lecturePipe':(k==='P9'&&n===3||k==='L9'&&(n===31||n===32))?'shortPipe':visualTopic(k,n)
  return '<details class="illustrate" open><summary>'+glyph(4)+t('Try a visual example','جرّبيها بالرسم')+'</summary><button class="expandViz" onclick="zoomExample(this)">⛶ '+t('Expand diagram','كبّري الرسمة')+'</button><div class="example" data-key="'+key+'">'+visualFrame(key,0)+'</div></details>'
 }
 function changeFrame(el,index){
@@ -54,6 +58,15 @@ function visualFrame(key,index){
  const set=(a,b,c)=>{names=a;diagram=b;reason=c}
  const j=index
  switch(key){
+ case 'branchCheck':{
+ const equal=j===1
+ set(['5 ≠ 3','5 = 5'],route(['PC = 208','PC + 4 = 212',equal?'Zero = 1':'Zero = 0','PC = '+(equal?224:212)],3)+'<div class="vMath">Target = 212 + 3 × 4 = 224</div>',equal?t('Change the second operand to 5. Now beq takes the branch.','غيّرنا القيمة التانية لـ 5، فدلوقتي الشرط اتحقق وهنروح للهدف.'):t('These are the values in the slide. The target exists but beq does not take it.','دي قيم السلايد. حسبنا الهدف، بس مش هنروح له عشان القيم مختلفة.'));break}
+ case 'baseline':{
+ const base=j?105:100
+ set(['100 ns','105 ns'],route([base+' × 100 ns','÷ 4635 ns',(base*100/4635).toFixed(2)+'×'],2)+'<div class="vMath">Limit = '+base+' / 45 ≈ '+(base/45).toFixed(2)+'×</div>',j?t('Parts c and d include the 5 ns transfer.','هنا حسبنا زمن النقل زي الجزئين c وd.'):t('Part b removes the 5 ns transfer.','هنا شيلنا زمن النقل زي الجزء b.'));break}
+ case 'multiplyTime':{
+ const count=[1,10,100][j]
+ set(['1','10','100'],route([count+' × 85 ns','÷ '+((count+3)*35)+' ns',(85*count/((count+3)*35)).toFixed(3)+'×'],2),t('Four stages. Compare n × 85 with (n + 3) × 35. The limit is 85/35.','عندنا 4 مراحل. بنضيف 3 دورات لعدد المهام عشان نملا الـ pipeline. الحد الأقصى 85 على 35.'));break}
  case 'memory':{
  let states=[[50,80,30],[50,80,30],[50,70,30]]
  set(['Read 200','Read 300','Write 70'],route(j===2?['MDR = 70','Write','M[300]']:['MAR = '+(j?300:200),'Read','MDR = '+(j?80:50)],2)+'<div class="cells" dir="ltr">'+states[j].map((x,h)=>'<div class="'+(h===(j?1:0)?'vActive':'')+'"><small>@'+[200,300,400][h]+'</small>'+x+'</div>').join('')+'</div>',j===2?t('Only the cell at address 300 changes. MDR supplies its new value.','بصي على العنوان 300. لما عملنا Write، خدنا القيمة 70 من الـ MDR وحطّيناها مكان 80. باقي الذاكرة زي ما هي.'):t('The address selects the highlighted cell. Reading copies the value without changing it.','الـ MAR بيحدّد عنوان الخانة اللي هنقراها. الـ MDR بياخد نسخة من قيمتها، والقيمة الأصلية بتفضل في مكانها.'));break}
@@ -78,9 +91,17 @@ function visualFrame(key,index){
  let a=key==='fetch'?['PC','Fetch','Decode','Execute']:key==='interrupt'?['Run','Save','ISR','Restore']:['jal','Function','jr $ra','Caller']
  let info=key==='fetch'?[['PC selects address 200.','العنوان الحالي ٢٠٠.'],['IR receives the instruction. Sequential PC becomes 204.','التعليمة تروح IR والتالي ٢٠٤.'],['Read source registers and decode the opcode.','اقري المصادر وفكي الأمر.'],['Apply the operation to the selected operands.','نفذي العملية على المدخلات.']]:key==='interrupt'?[['An event requests attention.','حدث طلب خدمة.'],['Preserve the return point and required state.','احفظي مكان الرجوع والحالة.'],['Handle the event.','نفذي خدمة المقاطعة.'],['Recover state and resume the interrupted code.','استرجعي الحالة وكملي الكود.']]:[['Save the return address in $ra.','احفظي عنوان الرجوع في $ra.'],['(5+3)−(4+1) gives $v0=3.','الفرق بين المجموعين ٣ في $v0.'],['Jump to the saved return address.','ارجعي لمكان الاستدعاء بعد الأمر.'],['Double the returned 3 to obtain 6.','ضاعفي التلاتة تطلع ستة.']]
  set(a,route(a,j),t(...info[j]));break}
+ case 'shortPipe':case 'lecturePipe':{
+ const four=key==='shortPipe',stages=four?['IF','ID','EX','WB']:['IF','ID','MEM','EX','WB']
+ const count=four?[3,5][j]:[2,2,2][j],delay=!four&&j===1?1:0
+ const rows=Array.from({length:count},(_,i)=>Array(i+(i?delay:0)).fill('').concat(stages))
+ if(delay)rows[1][1]='NOP'
+ const labels=four?[t('3 instructions','٣ تعليمات'),t('5 instructions','٥ تعليمات')]:[t('Independent','مستقلة'),'NOP','Forwarding']
+ const reason=four?t('The question specifies four stages. Cycles = 4 + '+count+' − 1 = '+(count+3)+'.','السؤال محدد أربع مراحل. زوّدي 3 على عدد التعليمات عشان تعرفي عدد الدورات.'):j===1?t('One NOP delays I2. I1 writes in the first half of cycle 5 and I2 reads in the second half.','الـ NOP أخّرت I2 دورة. في الدورة الخامسة الأولى بتكتب في النصف الأول والتانية بتقرأ في النصف التاني.'):j===2?t('Slide 47 assumes EX produces the result in the first half of cycle 4. Forward it to operand fetch in the second half.','سلايد 47 بيفترض إن EX بتطلّع النتيجة في أول نص من الدورة الرابعة. بنوصلها لمرحلة جلب البيانات في النص التاني.'):t('In this lecture MEM is operand fetch, before EX. The classic MIPS example uses a different order.','في نموذج المحاضرة MEM معناها جلب البيانات قبل EX. خدي ترتيب المراحل من السؤال.')
+ set(labels,'<div class="timingModel" dir="ltr">'+stages.join(' → ')+'</div><div class="screen"><table><tr><th></th>'+rows.at(-1).map((_,i)=>'<th>'+(i+1)+'</th>').join('')+'</tr>'+rows.map((r,i)=>'<tr><th>I'+(i+1)+'</th>'+r.map((x,h)=>'<td class="'+(x==='NOP'?'wait':j===2&&h===3?'lit':'')+'">'+x+'</td>').join('')+'</tr>').join('')+'</table></div>',reason);break}
  case 'pipe':{
  let rows=[['IF','ID','EX','MEM','WB'],['','IF','ID',...(j?['stall']:[]),'EX','MEM','WB']]
- set([t('Independent','مستقلة'),t('Load-use','بعد التحميل')],'<div class="screen"><table><tr><th></th>'+rows[1].map((_,i)=>'<th>'+(i+1)+'</th>').join('')+'</tr>'+rows.map((r,i)=>'<tr><th>I'+(i+1)+'</th>'+r.map(x=>'<td class="'+(x==='stall'?'wait':x==='EX'?'lit':'')+'">'+x+'</td>').join('')+'</tr>').join('')+'</table></div>',j?t('With forwarding, I2 waits one cycle for the load result at the end of MEM.','بصي على الـ stall بالبرتقالي. التعليمة التانية محتاجة نتيجة الـ load، ودي مش بتجهز غير آخر مرحلة MEM. عشان كده بنستنى cycle واحدة حتى مع الـ forwarding.'):t('Five stages, two independent instructions. The second finishes in cycle six.','اقري الجدول من الشمال لليمين. كل عمود بيمثّل cycle واحدة. التعليمة التانية بدأت بعد الأولى على طول، فالاتنين خلصوا في 6 cycles بدل 10.'));break}
+ set([t('Independent','مستقلة'),t('Load-use','بعد التحميل')],'<div class="timingModel" dir="ltr">Classic MIPS · IF → ID → EX → MEM → WB</div><div class="screen"><table><tr><th></th>'+rows[1].map((_,i)=>'<th>'+(i+1)+'</th>').join('')+'</tr>'+rows.map((r,i)=>'<tr><th>I'+(i+1)+'</th>'+r.map(x=>'<td class="'+(x==='stall'?'wait':x==='EX'?'lit':'')+'">'+x+'</td>').join('')+'</tr>').join('')+'</table></div>',j?t('With forwarding, I2 waits one cycle for the load result at the end of MEM.','بصي على الـ stall بالبرتقالي. التعليمة التانية محتاجة نتيجة الـ load، ودي مش بتجهز غير آخر مرحلة MEM. عشان كده بنستنى cycle واحدة حتى مع الـ forwarding.'):t('Five stages, two independent instructions. The second finishes in cycle six.','اقري الجدول من الشمال لليمين. كل عمود بيمثّل cycle واحدة. التعليمة التانية بدأت بعد الأولى على طول، فالاتنين خلصوا في 6 cycles بدل 10.'));break}
  case 'parallel':set(['SISD','SIMD','MISD','MIMD'],route([j>1?'Many instructions':'One instruction',j%2?'Many data streams':'One data stream'],j%2),t('Count instruction streams first, then data streams.','عدّي مسارات الأوامر الأول وبعدها مسارات البيانات.'));break
  case 'cache':set(['① A','② B','③ A','④ C'],route(['Request '+ 'ABAC'[j],j===2?'HIT':'MISS',['1 / 1','2 / 2','2 / 3','3 / 4'][j]+' misses'],1),t('Two lines, initially empty. A and C share a line, B occupies the other. Only the third access hits.','سطرين فاضيين. A وC على نفس السطر وB على التاني. الطلب التالت بس هو اللي لقى البلوك.'));break
  }
@@ -115,21 +136,21 @@ function zoomExample(button){
 
 const figMap={
  L1:{1:'0 2 1',10:'2 0',11:'3 4 5',14:'6 7 5',18:'9 10',21:'6 7',26:'5 56'},
- L2:{1:'1 B0',19:'B38 B35 B36 1'},
+ L2:{1:'B53 B54',5:'B54 B53',12:'B55 B54',15:'B61 B55',19:'B56 B68'},
  L3:{1:'3 1',7:'1 3',9:'4 3',12:'4 8',15:'6 7',19:'5 2',21:'8 9 10',25:'10 11 12',30:'12 20',31:'13 14',34:'15 16 17 18 19'},
  L4:{1:'22 23 14',5:'23 22 24',10:'22 23',14:'25 43',16:'26 28 30 32 34 36 27 29 31 33 35 37',18:'42 43',21:'43 56',26:'54 55',30:'2 56'},
  L5:{1:'56 54 55',7:'54 55',12:'52 53',15:'54 55 66',21:'55 54',23:'66 65',24:'54 55',28:'56 52 53'},
- L6:{1:'57 58 59',9:'58 59 60 61 62 63 64',16:'60 61 62',20:'62 63 64',26:'63 64 61',29:'64 65',30:'54 55 66',31:'65 66 B49'},
+ L6:{1:'57 58 59',9:'58 59 60 61 62 63 64',16:'60 61 62',20:'62 63 64',26:'63 64 61',29:'64 65',30:'54 55 66',31:'65 66 B49',35:'66 65'},
  L7:{1:'B1 B2 B17',8:'54 55 B3',14:'B11 B5 B3',19:'B4 B5',25:'B6 B7',28:'B8 B9 B10',31:'B12 B13 B14 B15',35:'B11 B10 B19'},
- L8:{1:'B11 B19',9:'B3 B4 B5',16:'B6 B7',23:'B8 B9 B10',26:'B19 B11',33:'B12 B19',36:'B13 B19',39:'B14 B48',42:'B15 B46 B47',45:'B20 B49',49:'B21 66',52:'B19 B20',56:'B50 B49'},
- L9:{1:'B23 B24 B5',12:'B0 B25',20:'B25 B0',29:'B0 B25',33:'B33 B25',36:'B27 B28 B51',40:'B28 B29 B30 B52',43:'B26 B31 B32 B30'},
+ L8:{1:'B11 B19',7:'65 B20',9:'B3 B4 B5',16:'B6 B7',23:'B8 B9 B10',26:'B19 B11',33:'B12 B19',36:'B13 B19',39:'B14 B48',42:'B15 B46 B47',45:'65 B20 B49',47:'B20 B49',49:'B21 66',52:'B19 B20',56:'B50 B49'},
+ L9:{1:'B23 B24 B5',12:'B57 B0',20:'B57 B65',29:'B65 B57',30:'B63 B57',31:'B64 B58',33:'B25 B33',36:'B27 B28 B51',40:'B28 B29 B30 B52',41:'B27 B28',43:'B26 B31 B32',45:'B29 B30 B28',47:'B30 B29 B28',48:'B32 B31'},
  L10:{1:'B34 B23',9:'B0 56',13:'B35 B36 B37 B38',17:'B35 B36 B37 B38',24:'B36 B38',28:'B39 B40',32:'B40 B39'},
- P1:{1:'38 39 40 41',2:'25 13',3:'9 10'},P2:{1:'1 B0',4:'B36 B38'},
+ P1:{1:'38 39 40 41',2:'25 13',3:'9 10'},P2:{1:'B54 B53',2:'B66 B55',3:'B67 B61',4:'B68 B56'},
  P3:{1:'4 3',2:'20 11 67 B42',3:'16 17 18 19 21'},
- P4:{1:'44 23',2:'24 25',3:'45 B43 46 47 48 49 50 51'},
- P5:{1:'52 65',2:'53 72',3:'B45 53'},P6:{1:'B16 25',2:'68 69 70 71 75 76 77 78',3:'72 53'},
+ P4:{1:'44 24 45 23',2:'42 26 28',3:'46 47 48 49 50 51'},
+ P5:{1:'52 65',2:'53 72',3:'53 52'},P6:{1:'B16 25',2:'68 69 70 71 75 76 77 78',3:'B62 72 53'},
  P7:{1:'B17 B1 B2',2:'B18 B17'},P8:{1:'B22 B44 63',2:'64 65',3:'54 55 73'},
- P9:{1:'B0 B25 B33',2:'B25 B0',3:'B51 B52 B30',4:'B29 B30 B52'},P10:{1:'B41 66'}
+ P9:{1:'B57 B0 B25',2:'B63 B57',3:'B58 B59 B33',4:'B60 B33'},P10:{1:'B41 66'}
 }
 function guideCard(k,n){
  const map=figMap[k]||{}
@@ -149,13 +170,13 @@ function guideBody(id,step=0){
  const hints={
  '2':['الـ CPU هيجيب التعليمة من الـ Memory. ركّزي على مكان 1 + 4.','هنحط 1 في R1 و4 في R2 عشان نجهّزهم للجمع.','الـ Control Unit بتبعت إشارات تحدد مين يشتغل وإمتى.','الـ ALU بتاخد القيمتين من R1 وR2 وتجمعهم.','الناتج 5 بيروح لـ R3. لسه ما كتبناهوش في الذاكرة.','آخر خطوة إننا نكتب الـ 5 من R3 في الـ Memory.'],
  }
- const note=s.ar&&id==='2'&&step?hints[id][step-1]:s.ar&&id==='B14'?'اتبعي الخط الأزرق. الـ ALU بتحسب العنوان، والـ Data Memory بتطلع القيمة اللي هتتكتب في الـ register.':step?f.steps[step-1]||f.caption:f.caption
- return controls+'<div class="guidePaper" dir="ltr"><img alt="'+esc(f.title)+'" style="--natural:'+Math.round(w*1.25)+'px;--fit:'+(60*w/height)+'dvh" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'"></div><div class="guideTools"><button onclick="guideSize(this,0.8)" aria-label="Zoom out">−</button><button onclick="guideSize(this,0)">'+t('Fit','عرض كامل')+'</button><button onclick="guideSize(this,1.25)" aria-label="Zoom in">+</button></div>'+(note?'<p dir="auto">'+esc(note)+'</p>':'')
+ const note=s.ar&&step&&f.arSteps?f.arSteps[step-1]:s.ar&&!step&&f.ar?f.ar:s.ar&&id==='2'&&step?hints[id][step-1]:s.ar&&id==='B14'?'اتبعي الخط الأزرق. الـ ALU بتحسب العنوان، والـ Data Memory بتطلع القيمة اللي هتتكتب في الـ register.':step?f.steps[step-1]||f.caption:f.caption
+ return (f.model?'<strong dir="ltr" class="timingModel">'+f.model+'</strong>':'')+controls+'<div class="guidePaper" dir="ltr"><img alt="'+esc(f.title)+'" style="--natural:'+Math.round(w*1.25)+'px;--fit:'+(60*w/height)+'dvh" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'"></div><div class="guideTools"><button onclick="guideSize(this,0.8)" aria-label="Zoom out">−</button><button onclick="guideSize(this,0)">'+t('Fit','عرض كامل')+'</button><button onclick="guideSize(this,1.25)" aria-label="Zoom in">+</button></div>'+(f.result?'<div class="timingModel" dir="ltr">'+f.result+'</div>':'')+(note?'<p dir="auto">'+esc(note)+'</p>':'')
 }
 function guideSwap(el,i=0){
  const box=el.closest('.guideCard'),stage=box.querySelector('.guideStage'),old=stage.querySelector('.guidePaper'),left=old.scrollLeft,scale=old.firstChild.style.width
  stage.innerHTML=guideBody(box.querySelector('select').value,i)
- if(el.tagName==='BUTTON'){const paper=stage.querySelector('.guidePaper');paper.firstChild.style.width=scale;paper.scrollLeft=left;stage.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+ mixText(stage);if(el.tagName==='BUTTON'){const paper=stage.querySelector('.guidePaper');paper.firstChild.style.width=scale;paper.scrollLeft=left;stage.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
 }
 function guideSize(el,factor){
  const img=el.closest('.guideStage').querySelector('img')

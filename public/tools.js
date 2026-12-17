@@ -29,7 +29,7 @@ function library(){
  const groups=sectionNames()
  if(!files.length)return show(row(link(11,title(11)),link(7,title(7)),link(6,title(6)))+'<h2>'+title(2)+'</h2>'+courseShelf(false)+'<h2>'+title(3)+'</h2>'+courseShelf(true)+'<p>'+t('Original course files are in the local copy.','ملفات الجامعة الأصلية في النسخة المحلية.')+'</p>')
  const last=Number.isInteger(s.opened)&&files[s.opened]?s.opened:null
- show(btn('✧ '+t('Diagram library · 132','مكتبة الرسومات · ١٣٢'),'popup(guideCard())','openGuides')+'<div class="libTop"><div><strong>'+t('Downloads','التحميلات')+'</strong><small>'+t('10 lectures · 10 labs · 5 revision guides','١٠ محاضرات · ١٠ لابات · ٥ ملخصات للمراجعة')+'</small><input type="search" id="search" aria-label="'+t('Search','بحث')+'" value="'+esc(searchText)+'" placeholder="'+t('Search files, topics or slide text…','ابحثي باسم الملف أو الموضوع أو بكلمة في السلايد…')+'" oninput="searchText=this.value;results()"></div>'+hardwareArt(0)+'</div>'+
+ show(correctionIndex()+btn('✧ '+t('Diagram library · 148','مكتبة الرسومات · ١٤٨'),'popup(guideCard())','openGuides')+'<div class="libTop"><div><strong>'+t('Downloads','التحميلات')+'</strong><small>'+t('10 lectures · 10 labs · 5 revision guides','١٠ محاضرات · ١٠ لابات · ٥ ملخصات للمراجعة')+'</small><input type="search" id="search" aria-label="'+t('Search','بحث')+'" value="'+esc(searchText)+'" placeholder="'+t('Search files, topics or slide text…','ابحثي باسم الملف أو الموضوع أو بكلمة في السلايد…')+'" oninput="searchText=this.value;results()"></div>'+hardwareArt(0)+'</div>'+
  '<nav class="libTabs">'+Object.entries(groups).map(([v,x])=>btn(x,'libSwitch("'+v+'")',category===v?'primary':'')).join('')+'</nav>'+
  '<details class="libFilter" '+(libUnit||libFormat||layout||s.az?'open':'')+'><summary>'+t('Filter, sort & download','فلترة وترتيب وتحميل')+'</summary><div class="libControls">'+row('<select aria-label="Unit" onchange="libUnit=+this.value;results()">'+choices([t('All units','كل الوحدات'),...units.map((_,i)=>i+1+' · '+label(i,category==='lab'||category==='answers'))],libUnit)+'</select>',
  '<select aria-label="Format" onchange="libFormat=this.value;results()">'+['','Original','English','Masry','Word'].map((x,i)=>'<option value="'+x+'" '+(libFormat===x?'selected':'')+'>'+[t('All formats','كل الصيغ'),t('Original PDFs','ملفات PDF الأصلية'),'Notes · English','مذكرات · مصري','Word'][i]+'</option>').join('')+'</select>',
@@ -149,3 +149,14 @@ render()
 
 
 
+
+function correctionIndex(){
+ const data=[
+ [5,23,'Jump opcode','كود القفزة','j uses 000010. For 1028 the field is 257.','كود j هو 000010. لو العنوان 1028، خزّني 257.'],
+ [6,34,'Branch target vs next PC','الهدف والعنوان التالي','beq: 4 | 17 | 18 | 3. Target 224, actual next PC 212 because 5 ≠ 3.','الكود 4 والريجيسترات 17 و18 والإزاحة 3. الهدف 224، بس هنكمّل عند 212 لأن القيم مختلفة.'],
+ [7,33,'Load and store fields','ترميز القراءة والكتابة','Use 9 for $t1, 10 for $t2. For a word access check that the final address is divisible by 4.','رقم $t1 هو 9، ورقم $t2 هو 10. اختبري العنوان بعد جمع الإزاحة، لازم يقبل القسمة على 4 للكلمة.'],
+ [8,45,'Branch control','اختيار الفرع','beq has opcode 4, bne has opcode 5. Equality alone does not select the branch.','كود beq هو 4 وكود bne هو 5. الـ Zero لوحدها مش كفاية عشان ناخد الفرع.'],
+ [9,40,'Pipeline order','ترتيب المراحل','Lecture example: MEM before EX. Classic MIPS: EX before MEM. Use the question’s model.','في مثال المحاضرة MEM قبل EX، وفي MIPS التقليدي العكس. اتبعي نموذج السؤال.'],
+ [9,4,'Problem 9: two baselines','مسألة 9 وزمن المقارنة','100 ns gives 2.16×, 105 ns gives 2.27×. State the baseline. Both use 4635 ns for 100 pipelined tasks.','لو الزمن 100 ns هتطلعي 2.16، ولو 105 ns هتطلعي 2.27. في الحالتين زمن الـ pipeline هو 4635 ns.',true]]
+ return '<details class="courseDone"><summary>'+t('Exam corrections · original slides and solutions','تصحيحات مهمة في السلايدز والحلول')+'</summary>'+data.map(([i,n,en,ar,x,y,lab])=>'<p><a href="'+(lab?'lab-':'lecture-')+i+'.html#'+(lab?3:2)+'/'+(i-1)+'/0/'+n+'"><bdi>'+(lab?'Lab ':'L')+i+' · p.'+n+'</bdi> — '+t(en,ar)+'</a><br>'+t(x,y)+'</p>').join('')+'</details>'
+}

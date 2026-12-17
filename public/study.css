@@ -228,3 +228,5 @@ dialog.guideModal .guideCard{margin:0}
 @media(max-width:600px){.guideCard{padding:8px}.guideCard button{padding:6px 8px}.guidePaper img{width:100%}}
 .guidePaper img{width:min(100%,var(--natural),var(--fit))}
 .guideStage p[dir=auto]{text-align:start;line-height:1.8}
+.timingModel{display:block;text-align:center;font:600 15px/1.7 Consolas,monospace;margin:8px 0;padding:6px 8px;border-radius:10px;background:#e8efff;color:#182e66;overflow-wrap:anywhere}
+.guideStage p[dir=auto]{unicode-bidi:plaintext}
