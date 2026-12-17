@@ -73,13 +73,32 @@ function results(){
 }
 
 function tutor(){show(chat())}
-function tutorSession(){return 'archie.session.'+window.ARCHIE_ENDPOINT}
-function tutorLogin(){
- if(!window.ARCHIE_ENDPOINT)return ''
- if(localStorage.getItem(tutorSession()))return btn(t('Forget this device','تسجيل الخروج'),'localStorage.removeItem(tutorSession());this.outerHTML=tutorLogin()')
- return '<label>'+t('Private tutor code (never a Groq key)','كود المدرس الخاص، مش مفتاح Groq')+' <input id="tutorCode" type="password" autocomplete="current-password"></label><label><input type="checkbox" id="rememberTutor"> '+t('Remember for 7 days on this device','افتكريني على الجهاز ده ٧ أيام')+'</label>'
+const tutorUrl='https://archie-private-tutor.malakahmed8908.workers.dev/api/tutor'
+let identity
+function device(){
+ return identity??=new Promise((resolve,reject)=>{
+ const req=indexedDB.open('archie-tutor-v1',1)
+ req.onupgradeneeded=()=>req.result.createObjectStore('device')
+ req.onerror=()=>reject(req.error)
+ req.onsuccess=async()=>{
+  try{
+   const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify'])
+   const tx=req.result.transaction('device','readwrite'),store=tx.objectStore('device'),read=store.get('pair')
+   read.onsuccess=()=>{if(!read.result)store.put(pair,'pair')}
+   tx.oncomplete=()=>{req.result.close();resolve(read.result||pair)}
+   tx.onabort=()=>reject(tx.error)
+  }catch(e){reject(e)}
+ }
+ })
 }
-function chat(){return card('✧ ARCHIE','<p>'+t('Local search by default. Online sends your question and up to three short extracts to Groq.','البحث محلي. لو اخترتي أونلاين هنبعت السؤال ولحد ٣ مقتطفات قصيرة لـ Groq.')+'</p><div id="tutorLogin">'+tutorLogin()+'</div><textarea id="ask" aria-label="Question" dir="auto"></textarea>'+row(btn(t('Find locally','بحث محلي'),'respond(false)','primary'),window.ARCHIE_ENDPOINT?btn(t('Ask online','اسألي أونلاين'),'respond(true)'):'<small>'+t('Online tutor pending setup','المدرس الأونلاين لسه محتاج تفعيل')+'</small>')+'<div id="response" aria-live="polite"></div>')}
+const pack=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)))
+async function showDevice(){
+ const out=$('#deviceId')
+ try{out.textContent=pack(await crypto.subtle.exportKey('raw',(await device()).publicKey))}
+ catch{out.textContent=t('Enable browser storage','فعّلي التخزين في المتصفح')}
+}
+function tutorLogin(){return '<details ontoggle="if(this.open)showDevice()"><summary>'+t('Device pairing','ربط الجهاز')+'</summary><small>'+t('Only approved browsers can use online tutoring. Public device ID','المدرس الأونلاين للأجهزة المعتمدة. معرّف الجهاز العام')+'</small><div id="deviceId" dir="ltr" style="overflow-wrap:anywhere;font-family:monospace"></div></details>'}
+function chat(){return card('✧ ARCHIE','<p>'+t('Local search by default. Online sends your question and up to three short extracts to Cloudflare Workers AI.','البحث محلي. لو اخترتي أونلاين هنبعت السؤال ولحد ٣ مقتطفات قصيرة لـ Cloudflare Workers AI.')+'</p><div id="tutorLogin">'+tutorLogin()+'</div><textarea id="ask" aria-label="Question" dir="auto"></textarea>'+row(btn(t('Find locally','بحث محلي'),'respond(false)','primary'),btn(t('Ask online','اسألي أونلاين'),'respond(true)'))+'<div id="response" aria-live="polite"></div>')}
 function ask(x){if(page!==9)popup(chat());$('#ask').value=x||'';$('#ask').focus()}
 async function respond(online){
 let q=$('#ask').value.trim().slice(0,1200),r=$('#response');if(!q)return
@@ -87,26 +106,17 @@ let tokens=[...new Set(q.toLowerCase().split(/[^\p{L}\d$]+/u).filter(x=>x.length
 let hits=refs.flatMap(f=>f.pages.map((x,i)=>({x,n:f.name+' p.'+(i+1),v:rank(x)}))).filter(z=>z.v).sort((a,b)=>b.v-a.v).slice(0,3),i=units.map((u,i)=>[i,rank(u.join(' ')+JSON.stringify(chapters['L'+(i+1)]))]).sort((a,b)=>b[1]-a[1])[0]
 let local=studyMatch(rank)+'<h3>'+t('Local matches','نتائج محلية')+'</h3>'+(i[1]?unitLink(i[0])+'<p>'+units[i[0]][5+s.ar]+'</p>':'')+hits.map(z=>esc(z.n)+pre(z.x.slice(0,650))).join('')+(!hits.length&&!i[1]?t('Try a technical term.','جربي مصطلح بالإنجليزي'):'')
 r.innerHTML=local;if(!online)return
-if(!window.ARCHIE_ENDPOINT&&location.protocol==='file:'){
- r.innerHTML='<p>'+t('Run Start-Archie.cmd in the archie folder and ask in the tab it opens.','شغّلي Start-Archie.cmd من فولدر archie واسألي في التاب اللي هتفتح.')+'</p>'+local
- return
-}
 r.prepend(t('Connecting…','بنوصل…'))
-try{let target='./api/tutor',headers={'Content-Type':'application/json'}
-if(window.ARCHIE_ENDPOINT){
- let remote=new URL(window.ARCHIE_ENDPOINT)
- if(remote.protocol!=='https:')throw Error()
- let token=localStorage.getItem(tutorSession())||$('#tutorCode')?.value.trim()
- if(!token||token.startsWith('gsk_')){r.innerHTML=t('Enter your private tutor code only.','اكتبي كود المدرس الخاص بس.')+local;return}
- target=remote.href;headers.Authorization='Bearer '+token
-}else if(location.protocol==='file:'||location.hostname.endsWith('.github.io'))throw Error()
-let res=await fetch(target,{method:'POST',headers,body:JSON.stringify({q,ar:s.ar,context:(hits.map(z=>z.n+' '+z.x.slice(0,650)).join('\n')+' '+(i[1]?units[i[0]][5]:'')).slice(0,4000)}),signal:AbortSignal.timeout(25000)});if(res.status===401&&window.ARCHIE_ENDPOINT){localStorage.removeItem(tutorSession());$('#tutorLogin').innerHTML=tutorLogin()}
+try{
+ const body=JSON.stringify({q,ar:s.ar,context:(hits.map(z=>z.n+' '+z.x.slice(0,650)).join('\n')+' '+(i[1]?units[i[0]][5]:'')).slice(0,4000)})
+ const stamp=Date.now()
+ const sig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},(await device()).privateKey,new TextEncoder().encode(stamp+'.'+body))
+ const res=await fetch(tutorUrl,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json',Authorization:'Device '+stamp+'.'+pack(sig)},body,signal:AbortSignal.timeout(45000)})
 if(!res.ok)throw Error(String(res.status))
 let data=await res.json();if(!data.answer)throw Error()
-if(data.session&&$('#rememberTutor')?.checked){localStorage.setItem(tutorSession(),data.session);$('#tutorLogin').innerHTML=tutorLogin()}
-r.innerHTML='<strong>Groq · Online</strong>'+pre(data.answer)+local
+r.innerHTML='<strong>Cloudflare Workers AI · Online</strong>'+pre(data.answer)+local
 }catch(e){
-let msg=({'401':t('Check your key or access token.','راجعي المفتاح أو رمز الدخول.'),'403':t('Access denied. Check your permissions.','الاتصال مرفوض، راجعي الصلاحيات.'),'429':t('Rate limit reached. Try again later.','وصلتي لحد الطلبات. جربي كمان شوية.'),'503':t('Tutor unavailable. Check server key and connection.','راجعي مفتاح السيرفر والاتصال.')})[e.message]
+let msg=({'401':t('This device needs approval. Open Device pairing.','الجهاز محتاج موافقة. افتحي ربط الجهاز.'),'403':t('Access denied. Check your permissions.','الاتصال مرفوض، راجعي الصلاحيات.'),'429':t('Rate limit reached. Try again later.','وصلتي لحد الطلبات. جربي كمان شوية.'),'503':t('Tutor unavailable. Check server key and connection.','راجعي مفتاح السيرفر والاتصال.')})[e.message]
 r.innerHTML='<p>'+(msg||t('Online tutor unavailable. Showing local results.','الأونلاين مش متاح دلوقتي. دي نتائج محلية.'))+'</p>'+local}}
 function planner(){
 let tasks=weak().flatMap(i=>['L','P'].map(k=>k+(i+1))).filter(k=>!s.done[k]),n=Math.max(1,daysLeft()),quota=Math.max(1,Math.min(Math.floor(s.hours*2),Math.ceil(tasks.length/n))),minutes=tasks.length*30
