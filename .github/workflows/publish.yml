@@ -1,0 +1,50 @@
+name: Publish ARCHIE
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: archie-pages
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+        id: config
+      - name: Set allowed origin
+        env:
+          SITE: ${{ steps.config.outputs.base_url }}
+          CODE: ${{ secrets.ACCESS_TOKEN }}
+          KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          node -e 'const {SITE,CODE,KEY}=process.env;if(!KEY||!CODE||CODE.length<24||CODE.startsWith("gsk_")||CODE===KEY)throw Error("Configure a Groq key and an independent random tutor code of 24+ characters");require("fs").appendFileSync("wrangler.toml","\n[vars]\nAPP_ORIGIN = "+JSON.stringify(new URL(SITE).origin)+"\n")'
+      - uses: cloudflare/wrangler-action@v3
+        id: worker
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+          secrets: |
+            GROQ_API_KEY
+            ACCESS_TOKEN
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+      - name: Verify tutor and connect Pages
+        env:
+          SITE: ${{ steps.config.outputs.base_url }}
+          ENDPOINT: ${{ steps.worker.outputs.deployment-url }}
+          CODE: ${{ secrets.ACCESS_TOKEN }}
+        run: node connect.mjs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+        id: pages

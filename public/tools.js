@@ -1,0 +1,128 @@
+let searchText='',category='course',layout=false,libUnit=0,libFormat='',openFolder=''
+function rememberFile(j){
+ s.opened=j;s.fileHistory=[j,...(s.fileHistory||[]).filter(x=>x!==j)].slice(0,8);save()
+}
+function preview(j,p=0){
+ let f=files[j];if(!f)return
+ rememberFile(j)
+ let doc=chapters[f.k],lang=f.name.includes('Masry')?1:0
+ let content=f.url?'<p>'+t('Word preview · download for the complete document','معاينة مختصرة · حمّلي ملف Word للنسخة الكاملة')+'</p>'+(doc?doc.map(g=>card(g[1+lang],g[3+lang])).join(''):units.map((u,i)=>card(label(i),pre(u[7])+pre(u[8]))).join('')):'<iframe title="PDF" src="'+url(j)+'#page='+(p+1)+'"></iframe>'
+ if(f.k==='Guide'&&f.name!=='Formula sheet.docx')content='<p>'+t('Open this Word document to read the full collection.','افتحي ملف Word عشان تقري المجموعة كاملة.')+'</p>'
+ popup('<h2 dir="auto">'+esc(f.name)+'</h2><a class="btn primary" href="'+encodeURI(url(j))+'" download="'+esc(f.name)+'">'+t('Download','تحميل')+'</a><br><br>'+content)
+}
+const sectionNames=()=>({course:t('By unit','حسب الوحدة'),lecture:title(2),lab:title(3),answers:t('Solutions','الحلول'),guides:t('Revision','المراجعة'),exam:t('Past exams','امتحانات سابقة'),ref:t('References','المراجع'),saved:t('Saved','المحفوظات'),recent:t('Recent','الأخيرة')})
+function libSwitch(v){
+ category=v;libUnit=0;libFormat='';searchText='';openFolder='';library()
+}
+function library(){
+ const groups=sectionNames()
+ if(!files.length)return show(card(t('Private resources are in your local copy','ملفات الجامعة في النسخة المحلية'),row(link(2,title(2)),link(3,title(3)),link(11,title(11)))))
+ const last=Number.isInteger(s.opened)&&files[s.opened]?s.opened:null
+ show('<div class="libTop"><div><strong>'+t('Find your study materials','كل حاجة للمذاكرة في مكان واحد')+'</strong><small>'+t('10 lectures · 10 labs · 5 revision guides','١٠ محاضرات · ١٠ لابات · ٥ ملخصات للمراجعة')+'</small><input type="search" id="search" aria-label="'+t('Search','بحث')+'" value="'+esc(searchText)+'" placeholder="'+t('Search files, topics or slide text…','ابحثي باسم الملف أو الموضوع أو بكلمة في السلايد…')+'" oninput="searchText=this.value;results()"></div>'+hardwareArt(0)+'</div>'+
+ '<nav class="libTabs">'+Object.entries(groups).map(([v,x])=>btn(x,'libSwitch("'+v+'")',category===v?'primary':'')).join('')+'</nav>'+
+ '<details class="libFilter" '+(libUnit||libFormat||layout||s.az?'open':'')+'><summary>'+t('Filter, sort & download','فلترة وترتيب وتحميل')+'</summary><div class="libControls">'+row('<select aria-label="Unit" onchange="libUnit=+this.value;results()">'+choices([t('All units','كل الوحدات'),...units.map((_,i)=>i+1+' · '+label(i,category==='lab'||category==='answers'))],libUnit)+'</select>',
+ '<select aria-label="Format" onchange="libFormat=this.value;results()">'+['','PDF','English','Masry','Word'].map((x,i)=>'<option value="'+x+'" '+(libFormat===x?'selected':'')+'>'+[t('All formats','كل الصيغ'),'PDF','Word · English','Word · مصري','Word'][i]+'</option>').join('')+'</select>',
+ btn(s.az?t('Course order','ترتيب المادة'):'A–Z','s.az=!s.az;save();library()'),btn(layout?t('List','قائمة'):t('Grid','كروت'),'layout=!layout;library()'))+'<a href="local/Notes.zip" download>↓ '+t('All notes','كل الملخصات')+'</a></div></details>'+
+ '<div id="results"></div>')
+ results()
+}
+function bookmarkFile(j,el){
+ const key='f'+j;s.stars[key]=!s.stars[key];save()
+ if(category==='saved')results()
+ else{el.textContent=s.stars[key]?'★':'☆';el.setAttribute('aria-pressed',String(!!s.stars[key]))}
+}
+function results(){
+ const norm=v=>v.toLowerCase().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[أإآ]/g,'ا').replace(/[_\s-]+/g,' ').trim()
+ const term=norm(searchText),history=s.fileHistory||[s.opened]
+ let entries=files.map((f,j)=>{
+ let k=f.k,num=/^[LPS]\d+$/.test(k)?+k.slice(1):0,lab=k[0]!=='L'
+ let group=num?k[0]==='S'?'answers':lab?'lab':'lecture':k==='Exam'?'exam':k==='Guide'?'guides':'ref'
+ let kind=f.url?f.name.includes('Masry')?'Masry':num?'English':'Word':'PDF'
+ let caption=num?(group==='answers'?t('Model solution','الحل النموذجي'):f.url?t('Study notes','ملخص الشرح'):(lab?t('Exercise sheet','ورقة الأسئلة'):t('Lecture slides','سلايدز المحاضرة'))):f.name.replace(/\.[^.]+$/,'').replaceAll('_',' ')
+ let topic=num?units[num-1].slice(lab?3:0,lab?5:2).join(' '):''
+ let pageHit=term?f.pages.findIndex(x=>norm(x).includes(term)):-1
+ let match=!term||pageHit>=0||norm([caption,topic,f.name,k,kind,sectionNames()[group],num||'',num?JSON.stringify(chapters[(lab?'P':'L')+num]):''].join(' ')).includes(term)
+ return {j,k,f,group,num,kind,caption,pageHit,match,lab}
+ }).filter(x=>x.match&&(!libUnit||x.num===libUnit)&&(!libFormat||x.kind===libFormat||libFormat==='Word'&&x.f.url)&&(category==='course'||category===x.group||category==='lab'&&x.group==='answers'||category==='saved'&&s.stars['f'+x.j]||category==='recent'&&history.includes(x.j)))
+ entries.sort((a,b)=>category==='recent'?history.indexOf(a.j)-history.indexOf(b.j):s.az?a.f.name.localeCompare(b.f.name):(a.num||11)-(b.num||11)||Number(a.lab)-Number(b.lab)||Number(!!a.f.url)-Number(!!b.f.url)||a.j-b.j)
+ const resource=({f,k,j,caption,kind,num,pageHit,lab})=>{
+ let saved=!!s.stars['f'+j],lang=kind==='Masry'?' · مصري':kind==='English'?' · EN':''
+ let size=f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.ceil(f.size/1024)+' KB'
+ return '<div class="libFile"><span class="fileType '+(f.url?'doc':'')+'">'+(f.url?'DOC':'PDF')+'</span><button class="fileName" title="'+esc(f.name)+'" onclick="preview('+j+','+Math.max(0,pageHit)+')"><strong dir="auto">'+esc(caption)+lang+'</strong><small><bdi>'+(num?k+' · ':'')+size+(pageHit>=0?' · p.'+(pageHit+1):'')+'</bdi>'+(j===37?t(' · Same file as CA Final 2023/24',' · مطابق لملف CA Final 2023/24'):'')+'</small></button><button class="fav" aria-label="'+t('Save','حفظ')+'" aria-pressed="'+saved+'" onclick="bookmarkFile('+j+',this)">'+(saved?'★':'☆')+'</button><a class="dl" aria-label="'+t('Download','تحميل')+' '+esc(f.name)+'" onclick="rememberFile('+j+')" href="'+encodeURI(url(j))+'" download="'+esc(f.name)+'">↓</a></div>'
+ }
+ const groups=new Map()
+ for(let x of entries){let key=x.num?'U'+x.num:x.group;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x)}
+ let out='<div class="libCount"><small aria-live="polite">'+entries.length+' / '+files.length+' · '+sectionNames()[category]+'</small>'+btn(t('Reset filters','مسح الفلاتر'),'libSwitch("course")')+'</div>'
+ if(!entries.length)out+=card(t('No matching files','مفيش ملفات مطابقة'),t('Try a shorter keyword or clear the filters.','جرّبي كلمة أقصر أو امسحي الفلاتر.'))
+ let initial=openFolder||'U'+(Number(s.last?.split('/')[1]||0)+1)
+ if(category==='recent'||!groups.has(initial))initial=groups.keys().next().value
+ for(const [key,rows] of groups){
+ let n=rows[0].num,l=rows.every(x=>x.lab),head=n?label(n-1,l):sectionNames()[key]
+ let body=''
+ for(let side of n?[false,true]:[true]){
+ const part=rows.filter(x=>x.lab===side)
+ if(!part.length)continue
+ let route=(side?'P':'L')+n
+ if(n)body+='<div class="libSide">'+unitLink(n-1,side)+'<a download href="local/'+route+'.zip">↓ '+t('Unit pack','الحزمة')+' ZIP</a></div>'
+ body+='<div class="'+(layout?'libTiles':'libRows')+'">'+part.map(resource).join('')+'</div>'
+ }
+ out+='<details class="folder" '+(term||groups.size===1||key===initial?'open':'')+'><summary onclick="openFolder=\''+key+'\'"><span class="folderNo">'+(n?String(n).padStart(2,'0'):glyph(key==='exam'?8:key==='ref'?10:11))+'</span><strong>'+head+'</strong><small>'+rows.length+' '+t('files','ملفات')+'</small></summary>'+body+'</details>'
+ }
+ $('#results').innerHTML=out
+ crossLinks()
+}
+
+function tutor(){show(chat())}
+function tutorSession(){return 'archie.session.'+window.ARCHIE_ENDPOINT}
+function tutorLogin(){
+ if(!window.ARCHIE_ENDPOINT)return ''
+ if(localStorage.getItem(tutorSession()))return btn(t('Forget this device','تسجيل الخروج'),'localStorage.removeItem(tutorSession());this.outerHTML=tutorLogin()')
+ return '<label>'+t('Private tutor code (never a Groq key)','كود المدرس الخاص، مش مفتاح Groq')+' <input id="tutorCode" type="password" autocomplete="current-password"></label><label><input type="checkbox" id="rememberTutor"> '+t('Remember for 7 days on this device','افتكريني على الجهاز ده ٧ أيام')+'</label>'
+}
+function chat(){return card('✧ ARCHIE','<p>'+t('Local search by default. Online sends your question and up to three short extracts to Groq.','البحث محلي. لو اخترتي أونلاين هنبعت السؤال ولحد ٣ مقتطفات قصيرة لـ Groq.')+'</p><div id="tutorLogin">'+tutorLogin()+'</div><textarea id="ask" aria-label="Question" dir="auto"></textarea>'+row(btn(t('Find locally','بحث محلي'),'respond(false)','primary'),btn(t('Ask online','اسألي أونلاين'),'respond(true)'))+'<div id="response" aria-live="polite"></div>')}
+function ask(x){if(page!==9)popup(chat());$('#ask').value=x||'';$('#ask').focus()}
+async function respond(online){
+let q=$('#ask').value.trim().slice(0,1200),r=$('#response');if(!q)return
+let tokens=[...new Set(q.toLowerCase().split(/[^\p{L}\d$]+/u).filter(x=>x.length>1&&!['the','what','is','how','explain','and','في','هو','يعني','ايه'].includes(x)))],rank=x=>tokens.reduce((n,k)=>n+Number(x.toLowerCase().includes(k)),0)
+let hits=refs.flatMap(f=>f.pages.map((x,i)=>({x,n:f.name+' p.'+(i+1),v:rank(x)}))).filter(z=>z.v).sort((a,b)=>b.v-a.v).slice(0,3),i=units.map((u,i)=>[i,rank(u.join(' ')+JSON.stringify(chapters['L'+(i+1)]))]).sort((a,b)=>b[1]-a[1])[0]
+let local=studyMatch(rank)+'<h3>'+t('Local matches','نتائج محلية')+'</h3>'+(i[1]?unitLink(i[0])+'<p>'+units[i[0]][5+s.ar]+'</p>':'')+hits.map(z=>esc(z.n)+pre(z.x.slice(0,650))).join('')+(!hits.length&&!i[1]?t('Try a technical term.','جربي مصطلح بالإنجليزي'):'')
+r.innerHTML=local;if(!online)return
+if(!window.ARCHIE_ENDPOINT&&location.protocol==='file:'){
+ r.innerHTML='<p>'+t('Run Start-Archie.cmd in the archie folder and ask in the tab it opens.','شغّلي Start-Archie.cmd من فولدر archie واسألي في التاب اللي هتفتح.')+'</p>'+local
+ return
+}
+r.prepend(t('Connecting…','بنوصل…'))
+try{let target='./api/tutor',headers={'Content-Type':'application/json'}
+if(window.ARCHIE_ENDPOINT){
+ let remote=new URL(window.ARCHIE_ENDPOINT)
+ if(remote.protocol!=='https:')throw Error()
+ let token=localStorage.getItem(tutorSession())||$('#tutorCode')?.value.trim()
+ if(!token||token.startsWith('gsk_')){r.innerHTML=t('Enter your private tutor code only.','اكتبي كود المدرس الخاص بس.')+local;return}
+ target=remote.href;headers.Authorization='Bearer '+token
+}else if(location.protocol==='file:'||location.hostname.endsWith('.github.io'))throw Error()
+let res=await fetch(target,{method:'POST',headers,body:JSON.stringify({q,ar:s.ar,context:(hits.map(z=>z.n+' '+z.x.slice(0,650)).join('\n')+' '+(i[1]?units[i[0]][5]:'')).slice(0,4000)}),signal:AbortSignal.timeout(25000)});if(res.status===401&&window.ARCHIE_ENDPOINT){localStorage.removeItem(tutorSession());$('#tutorLogin').innerHTML=tutorLogin()}
+if(!res.ok)throw Error(String(res.status))
+let data=await res.json();if(!data.answer)throw Error()
+if(data.session&&$('#rememberTutor')?.checked){localStorage.setItem(tutorSession(),data.session);$('#tutorLogin').innerHTML=tutorLogin()}
+r.innerHTML='<strong>Groq · Online</strong>'+pre(data.answer)+local
+}catch(e){
+let msg=({'401':t('Check your key or access token.','راجعي المفتاح أو رمز الدخول.'),'403':t('Access denied. Check your permissions.','الاتصال مرفوض، راجعي الصلاحيات.'),'429':t('Rate limit reached. Try again later.','وصلتي لحد الطلبات. جربي كمان شوية.'),'503':t('Tutor unavailable. Check server key and connection.','راجعي مفتاح السيرفر والاتصال.')})[e.message]
+r.innerHTML='<p>'+(msg||t('Online tutor unavailable. Showing local results.','الأونلاين مش متاح دلوقتي. دي نتائج محلية.'))+'</p>'+local}}
+function planner(){
+let tasks=weak().flatMap(i=>['L','P'].map(k=>k+(i+1))).filter(k=>!s.done[k]),n=Math.max(1,daysLeft()),quota=Math.max(1,Math.min(Math.floor(s.hours*2),Math.ceil(tasks.length/n))),minutes=tasks.length*30
+show(card(esc(s.date),t('30 min per block · ','نص ساعة لكل جزء · ')+s.hours+' h/day '+link(15,title(15))+(minutes>n*s.hours*60?'<p class="bad">'+t('Plan exceeds your study hours','الخطة أكبر من الوقت المتاح')+'</p>':'')+'<p>'+t('Prioritize difficult lectures','اختاري الأجزاء الصعبة')+'</p>'+row(...units.map((u,i)=>btn('L'+(i+1),'s.hard['+i+']=!s.hard['+i+'];save();planner()',s.hard[i]?'on':''))))+grid(Array.from({length:Math.ceil(tasks.length/quota)},(_,i)=>card(day(i)+(i>=n?' ⚠':''),row(...tasks.slice(i*quota,(i+1)*quota).map(k=>unitLink(+k.slice(1)-1,k[0]==='P'))))))+link(8,title(8)))}
+function focusBox(){popup(card('Pomodoro','<input id="mins" type="number" min="1" max="180" value="25" aria-label="Minutes"> min'+row(btn(t('Start','ابدئي'),'s.stop=Date.now()+60000*Math.max(1,Math.min(180,+$("#mins").value));save();dialog.close()'),btn(t('Stop','وقفي'),'delete s.stop;save();dialog.close()'),btn(t('Focus','تركيز'),'document.body.classList.toggle("focus");dialog.close()'))))}
+function settings(){show(card(title(15),row('<label>'+t('Name','الاسم')+' <input id="name" maxlength="50" value="'+esc(s.name)+'"></label>','<label>'+t('Exam date','تاريخ الامتحان')+' <input type="date" id="date" value="'+esc(s.date)+'"></label>','<label>'+t('Hours/day','ساعات يوميا')+' <input type="number" id="hours" min="1" max="24" value="'+s.hours+'"></label>',btn(t('Save','حفظ'),'update()','primary'),btn(t('Humor','الهزار')+(s.serious?' ○':' ✓'),'s.serious=!s.serious;save();render()')))+card(t('Local data','البيانات المحلية'),'<a download="archie.json" class="btn" href="data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(s))+'">↓ Export</a> <label>↑ Import <input type="file" accept=".json" onchange="importStudy(this)"></label>'+pre(JSON.stringify(s.issues,null,2))))}
+function update(){s.name=$('#name').value;s.date=$('#date').value||s.date;s.hours=Math.min(24,Math.max(1,+$('#hours').value));save();location.hash=14}
+function tick(){let el=$('#time');if(el)el.textContent=s.stop?Math.max(0,Math.ceil((s.stop-Date.now())/60e3))+' min':'25 min'
+if(s.stop&&s.stop<=Date.now()){delete s.stop;save();popup(t('Time for a break','خدي بريك'))}
+if(s.exam?.end&&!s.exam.finished&&Date.now()>=s.exam.end)finish()}
+let lastInput=Date.now();for(let ev of ['keydown','pointerdown','scroll','input'])document.addEventListener(ev,()=>lastInput=Date.now(),{passive:true});setInterval(()=>{tick();if(Date.now()-lastInput<180000&&!document.hidden&&[2,3,4,5,6,7,8,9,11,12].includes(page)){today().seconds++;if(today().seconds%10===0)save()}},1000)
+addEventListener('pagehide',save)
+addEventListener('hashchange',()=>{dialog.close();if(innerWidth<=900)document.body.classList.remove('hide');render();scrollTo(0,0)})
+document.addEventListener('selectionchange',()=>{let x=String(getSelection()).trim();if(x)selected=x.slice(0,1200)})
+render()
+
+
+
+
