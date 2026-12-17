@@ -209,3 +209,22 @@ dialog.largeDiagram{width:min(1050px,96vw);max-width:96vw;max-height:92dvh;overf
 .largeDiagram .vCanvas{padding-block:38px}
 .largeDiagram .vCanvas :is(.vRoute span,.cells div,.vMath,.vBits b,td,th){font-size:clamp(15px,2vw,23px)}
 @container(max-width:490px){.vCanvas .vRoute{flex-direction:column}.vRoute i{transform:rotate(90deg)}.vCanvas .vBits b{padding:3px;min-width:0}.vCanvas .screen :is(td,th){font-size:12px;padding:6px 3px}.vCanvas .screen table{border-spacing:1px}}
+.guideCard{border:1.5px solid #92a4c3;border-radius:18px;padding:12px;background:var(--panel);margin-bottom:18px;min-width:0}
+.guideHead,.guideSteps,.guideTools{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:6px 0}
+.guideHead{justify-content:space-between;margin-top:0}
+.guideCard button{padding:6px 11px;min-width:34px;border:1px solid #8f9eb9;border-radius:10px}
+.guideCard select{width:100%;max-width:100%;font-size:15px;margin:6px 0;text-overflow:ellipsis}
+.guideSteps button[aria-pressed=true]{color:#fff;background:#254ac0}
+.guidePaper{background:white;overflow:auto;max-height:65vh;padding:6px;border:1px solid #c5d1e1;border-radius:10px}
+.guidePaper img{max-width:none;display:block;width:var(--natural);margin:auto;height:auto}
+.guideTools{direction:ltr}
+.guideStage p{font:500 16px/1.6 system-ui;text-align:left;margin:10px 4px}
+dialog.guideModal,dialog:has(>.guideCard){width:min(1150px,97vw);max-width:97vw;max-height:96dvh;overflow:auto;padding:10px}
+dialog.guideModal::backdrop{background:#101834c7}
+dialog.guideModal .guideCard{margin:0}
+.openGuides{margin:8px 0 16px;width:100%;color:#24204a;background:#fff1ad;border:1.5px solid #252248;box-shadow:0 3px #252248}
+.spread>div:first-child{min-width:0}
+@media(min-width:1141px){.study .spread>div:first-child:has(.guideCard){position:static;max-height:none}}
+@media(max-width:600px){.guideCard{padding:8px}.guideCard button{padding:6px 8px}.guidePaper img{width:100%}}
+.guidePaper img{width:min(100%,var(--natural),var(--fit))}
+.guideStage p[dir=auto]{text-align:start;line-height:1.8}

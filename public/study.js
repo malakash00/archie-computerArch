@@ -21,7 +21,7 @@ let img=source?'<a href="local/'+k+'-'+n+'.jpg" target="_blank" rel="noopener"><
 let relatedQ=bank.filter(q=>q.ref>=g[0]&&q.ref<=end&&q.i===i&&!l)
 let exercise=relatedQ.length?question(relatedQ.find(q=>q.ref===n)||relatedQ[0]):''
 let nextLab=l?related[i]-1:i
-return '<section class="card study">'+controls+bar(n/max)+'<details><summary>'+t('Chapter contents','فهرس الشرح')+'</summary><nav class="toc">'+nodes+'</nav></details><div class="spread"><div>'+img+'</div><article><small>'+t('Explanation · pp. ','شرح الصفحات ')+g[0]+'–'+end+'</small><h2>'+g[1+s.ar]+'</h2><p class="big">'+g[3+s.ar]+'</p>'+pageNote(k,n)+visualExample(k,n)+row(link('4/'+nextLab,title(4)),source?'<a class="btn" href="local/'+k+'.zip" download>↓ '+k+'.zip</a>':'')+'</article></div>'+(l?solutionView(i):'')+exercise+'</section>'
+return '<section class="card study">'+controls+bar(n/max)+'<details><summary>'+t('Chapter contents','فهرس الشرح')+'</summary><nav class="toc">'+nodes+'</nav></details><div class="spread"><div>'+guideCard(k,n)+img+'</div><article><small>'+t('Explanation · pp. ','شرح الصفحات ')+g[0]+'–'+end+'</small><h2>'+g[1+s.ar]+'</h2><p class="big">'+g[3+s.ar]+'</p>'+pageNote(k,n)+visualExample(k,n)+row(link('4/'+nextLab,title(4)),source?'<a class="btn" href="local/'+k+'.zip" download>↓ '+k+'.zip</a>':'')+'</article></div>'+(l?solutionView(i):'')+exercise+'</section>'
 }
 function pageNote(k,n){let entry=window.notesByPage?.[k]?.[n-1];return entry?'<div class="tip"><strong>'+t('On this page','في الصفحة دي')+'</strong><p>'+esc(entry[s.ar])+'</p></div>':''}
 function crossLinks(){
@@ -110,5 +110,62 @@ function zoomExample(button){
  close.onclick=()=>modal.close()
  modal.append(close,box);document.body.append(modal)
  modal.onclose=()=>{button.after(box);modal.remove();button.focus({preventScroll:true})}
+ modal.showModal()
+}
+
+const figMap={
+ L1:{1:'0 2 1',10:'2 0',11:'3 4 5',14:'6 7 5',18:'9 10',21:'6 7',26:'5 56'},
+ L2:{1:'1 B0',19:'B38 B35 B36 1'},
+ L3:{1:'3 1',7:'1 3',9:'4 3',12:'4 8',15:'6 7',19:'5 2',21:'8 9 10',25:'10 11 12',30:'12 20',31:'13 14',34:'15 16 17 18 19'},
+ L4:{1:'22 23 14',5:'23 22 24',10:'22 23',14:'25 43',16:'26 28 30 32 34 36 27 29 31 33 35 37',18:'42 43',21:'43 56',26:'54 55',30:'2 56'},
+ L5:{1:'56 54 55',7:'54 55',12:'52 53',15:'54 55 66',21:'55 54',23:'66 65',24:'54 55',28:'56 52 53'},
+ L6:{1:'57 58 59',9:'58 59 60 61 62 63 64',16:'60 61 62',20:'62 63 64',26:'63 64 61',29:'64 65',30:'54 55 66',31:'65 66 B49'},
+ L7:{1:'B1 B2 B17',8:'54 55 B3',14:'B11 B5 B3',19:'B4 B5',25:'B6 B7',28:'B8 B9 B10',31:'B12 B13 B14 B15',35:'B11 B10 B19'},
+ L8:{1:'B11 B19',9:'B3 B4 B5',16:'B6 B7',23:'B8 B9 B10',26:'B19 B11',33:'B12 B19',36:'B13 B19',39:'B14 B48',42:'B15 B46 B47',45:'B20 B49',49:'B21 66',52:'B19 B20',56:'B50 B49'},
+ L9:{1:'B23 B24 B5',12:'B0 B25',20:'B25 B0',29:'B0 B25',33:'B33 B25',36:'B27 B28 B51',40:'B28 B29 B30 B52',43:'B26 B31 B32 B30'},
+ L10:{1:'B34 B23',9:'B0 56',13:'B35 B36 B37 B38',17:'B35 B36 B37 B38',24:'B36 B38',28:'B39 B40',32:'B40 B39'},
+ P1:{1:'38 39 40 41',2:'25 13',3:'9 10'},P2:{1:'1 B0',4:'B36 B38'},
+ P3:{1:'4 3',2:'20 11 67 B42',3:'16 17 18 19 21'},
+ P4:{1:'44 23',2:'24 25',3:'45 B43 46 47 48 49 50 51'},
+ P5:{1:'52 65',2:'53 72',3:'B45 53'},P6:{1:'B16 25',2:'68 69 70 71 75 76 77 78',3:'72 53'},
+ P7:{1:'B17 B1 B2',2:'B18 B17'},P8:{1:'B22 B44 63',2:'64 65',3:'54 55 73'},
+ P9:{1:'B0 B25 B33',2:'B25 B0',3:'B51 B52 B30',4:'B29 B30 B52'},P10:{1:'B41 66'}
+}
+function guideCard(k,n){
+ const map=figMap[k]||{}
+ const ids=(map[Object.keys(map).filter(x=>+x<=n).pop()]||'0').split(' ')
+ const options=ls=>ls.map(id=>'<option value="'+id+'">'+esc(getGuide(id).title)+'</option>').join('')
+ return '<section class="guideCard"><div class="guideHead"><strong>'+t('Diagram lab','افهميها بالرسم')+'</strong><button onclick="guideZoom(this)">⛶ '+t('Expand','تكبير')+'</button></div><select dir="ltr" aria-label="Diagram" onchange="guideSwap(this)">'+(k?'<optgroup label="'+t('Related diagrams','رسومات مرتبطة بالدرس')+'">'+options(ids)+'</optgroup>':'')+guideSets.map((set,h)=>'<optgroup label="'+t('Guide part ','الجزء ')+(h+1)+'">'+options(set.list.map((x,i)=>(h?'B':'')+i))+'</optgroup>').join('')+'</select><div class="guideStage">'+guideBody(ids[0])+'</div></section>'
+}
+function getGuide(id){return guideSets[+id.startsWith('B')].list[parseInt(id.replace('B',''))]}
+function guideBody(id,step=0){
+ const group=guideSets[+id.startsWith('B')],f=getGuide(id)
+ const css='svg{--bg:white;--ink:#151b29;--mut:#475566;--red:#c42118;--slate:#216d92;--gold:#955900;--panel:#e4edf4;--regf:#dcefd5;--fieldf:#ffedb9;--newf:#ffdbd9;--line:#a4afbc;background:white}'+group.css+(step?'g[data-s]{visibility:hidden}'+Array.from({length:step},(_,i)=>'g[data-s="'+(i+1)+'"]{visibility:visible}').join('')+'g[data-s="'+step+'"] :is(rect,path,ellipse){stroke-width:2.7}':'')
+ const svg=f.svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('>','><style>'+css+'</style>'+group.defs)
+ const w=+svg.match(/viewBox="[^ ]+ [^ ]+ ([\d.]+)/)[1]
+ const height=+svg.match(/viewBox="[^ ]+ [^ ]+ [^ ]+ ([\d.]+)/)[1]
+ let controls=''
+ if(f.max>1)controls='<div class="guideSteps" dir="ltr">'+[0,...Array.from({length:f.max},(_,i)=>i+1)].map(i=>'<button aria-pressed="'+(step===i)+'" onclick="guideSwap(this,'+i+')">'+(i||t('All','الكل'))+'</button>').join('')+'</div>'
+ const hints={
+ '2':['الـ CPU هيجيب التعليمة من الـ Memory. ركّزي على مكان 1 + 4.','هنحط 1 في R1 و4 في R2 عشان نجهّزهم للجمع.','الـ Control Unit بتبعت إشارات تحدد مين يشتغل وإمتى.','الـ ALU بتاخد القيمتين من R1 وR2 وتجمعهم.','الناتج 5 بيروح لـ R3. لسه ما كتبناهوش في الذاكرة.','آخر خطوة إننا نكتب الـ 5 من R3 في الـ Memory.'],
+ }
+ const note=s.ar&&id==='2'&&step?hints[id][step-1]:s.ar&&id==='B14'?'اتبعي الخط الأزرق. الـ ALU بتحسب العنوان، والـ Data Memory بتطلع القيمة اللي هتتكتب في الـ register.':step?f.steps[step-1]||f.caption:f.caption
+ return controls+'<div class="guidePaper" dir="ltr"><img alt="'+esc(f.title)+'" style="--natural:'+Math.round(w*1.25)+'px;--fit:'+(60*w/height)+'dvh" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'"></div><div class="guideTools"><button onclick="guideSize(this,0.8)" aria-label="Zoom out">−</button><button onclick="guideSize(this,0)">'+t('Fit','عرض كامل')+'</button><button onclick="guideSize(this,1.25)" aria-label="Zoom in">+</button></div>'+(note?'<p dir="auto">'+esc(note)+'</p>':'')
+}
+function guideSwap(el,i=0){
+ const box=el.closest('.guideCard'),stage=box.querySelector('.guideStage'),old=stage.querySelector('.guidePaper'),left=old.scrollLeft,scale=old.firstChild.style.width
+ stage.innerHTML=guideBody(box.querySelector('select').value,i)
+ if(el.tagName==='BUTTON'){const paper=stage.querySelector('.guidePaper');paper.firstChild.style.width=scale;paper.scrollLeft=left;stage.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+}
+function guideSize(el,factor){
+ const img=el.closest('.guideStage').querySelector('img')
+ img.style.width=factor?Math.max(180,Math.min(3500,img.clientWidth*factor))+'px':'min(100%, var(--fit))'
+}
+function guideZoom(el){
+ const card=el.closest('.guideCard'),slot=document.createComment('diagram'),modal=document.createElement('dialog')
+ if(card.parentElement.classList.contains('guideModal'))return card.parentElement.close()
+ card.before(slot);modal.className='guideModal';modal.append(card);document.body.append(modal)
+ const before=el.textContent;el.textContent=t('× Close','× إغلاق')
+ modal.onclose=()=>{slot.replaceWith(card);el.textContent=before;modal.remove();el.focus({preventScroll:true})}
  modal.showModal()
 }
