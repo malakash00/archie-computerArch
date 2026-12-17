@@ -171,3 +171,23 @@ body .studioHero .start:hover{background:#292278}
 body.reading .unitBuddy{display:none}
 @media(max-width:740px){.heroBuddy b{display:none}.heroBuddy{width:29%;top:18px;inset-inline-end:2%;transform:none}body .studioHero{padding:23px 17px}body .studioHero h1{font-size:clamp(29px,7.5vw,42px)}body .studioHero .semester{font-size:12px}body .studioHero p{max-width:100%}.unitBuddy{padding:8px 12px}}
 @media(prefers-reduced-motion:no-preference){.heroBuddy:hover .deskArt,.unitBuddy:hover .deskArt{transform:rotate(5deg)}.heroBuddy .deskArt,.unitBuddy .deskArt{transition:transform .22s ease}}
+.downloadPair{display:inline-flex;gap:6px;align-items:center;flex:none}
+.downloadPair a.downloadChip{display:inline-flex;align-items:center;justify-content:center;background:#ffddd7;color:#742b26;font:700 14px system-ui;border:1.5px solid #282449;box-shadow:0 2px #282449;border-radius:12px;padding:8px 12px;text-decoration:none}
+.downloadPair a.downloadChip+a{background:#d5eaff;color:#1c4285}
+.downloadPair a.downloadChip:hover{background:#ffed97;color:#282449}
+.libFile.noteFile .fileName{flex:1;min-width:0;overflow-wrap:anywhere}
+.courseDone{margin:15px 0;border-radius:16px;padding:12px;background:var(--card);border:1px solid #abb3d3}
+.courseDone summary{cursor:pointer;font-weight:700}
+.courseDone progress{width:min(40%,290px);accent-color:#3c72df;vertical-align:middle;margin-inline:10px}
+@media(max-width:600px){.downloadPair a.downloadChip{font-size:12px;padding:8px 7px}.libFile.noteFile button{padding-inline:2px}.libFile.noteFile .fileName strong{font-size:13px}.libTabs button:first-child{grid-column:span 2}.libTabs button:nth-child(2){grid-column:span 1}}
+@media(max-width:660px){
+[data-view="10"] .deskBanner{margin-bottom:12px}
+.libTop{padding:0;border:none!important;background:transparent!important}
+.libTop strong,.libTop small,.libTop .art{display:none}
+.libTop input{margin:0;width:100%;min-height:42px}
+.libTabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:2px 0 5px;gap:6px}
+.libTabs button{flex:none;padding-inline:13px}
+.libTabs button.primary{order:-1}
+.libCount{min-height:32px}
+.courseDone progress{width:30%}
+}

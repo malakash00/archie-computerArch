@@ -1,16 +1,27 @@
-let searchText='',category='course',layout=false,libUnit=0,libFormat='',openFolder=''
+let searchText='',category='notes',layout=false,libUnit=0,libFormat='',openFolder=''
 function rememberFile(j){
  s.opened=j;s.fileHistory=[j,...(s.fileHistory||[]).filter(x=>x!==j)].slice(0,8);save()
+}
+function downloadPair(j){
+ const f=files[j],word=encodeURI(url(j)),pdf=word.replace(/\.docx$/i,'.pdf')
+ const fileLink=(path,ext)=>'<a class="downloadChip" href="'+path+'" download="'+esc(f.name.replace(/\.docx$/i,'.'+ext))+'" onclick="rememberFile('+j+')" aria-label="'+esc(f.name)+' '+ext+'">'+(ext==='pdf'?'PDF':'Word')+'</a>'
+ return '<span class="downloadPair" dir="ltr">'+fileLink(pdf,'pdf')+fileLink(word,'docx')+'</span>'
+}
+function studyProgress(){
+ const done=units.flatMap((_,i)=>['L'+(i+1),'P'+(i+1)]).filter(k=>s.done[k])
+ return '<details class="courseDone"><summary>'+t('Completed','اللي خلصتيه')+' <bdi>'+done.length+' / 20</bdi> <progress max="20" value="'+done.length+'"></progress></summary>'+row(...done.map(k=>unitLink(+k.slice(1)-1,k[0]==='P')))+(done.length?'':t('Mark a lesson complete to see it here.','لما تخلّصي درس وتعلّمي عليه هيظهر هنا.'))+'</details>'
 }
 function preview(j,p=0){
  let f=files[j];if(!f)return
  rememberFile(j)
- let doc=chapters[f.k],lang=f.name.includes('Masry')?1:0
- let content=f.url?'<p>'+t('Word preview · download for the complete document','معاينة مختصرة · حمّلي ملف Word للنسخة الكاملة')+'</p>'+(doc?doc.map(g=>card(g[1+lang],g[3+lang])).join(''):units.map((u,i)=>card(label(i),pre(u[7])+pre(u[8]))).join('')):'<iframe title="PDF" src="'+url(j)+'#page='+(p+1)+'"></iframe>'
- if(f.k==='Guide'&&f.name!=='Formula sheet.docx')content='<p>'+t('Open this Word document to read the full collection.','افتحي ملف Word عشان تقري المجموعة كاملة.')+'</p>'
+ if(f.url){
+ const pdf=encodeURI(url(j)).replace(/\.docx$/i,'.pdf')
+ return popup('<h2 dir="auto">'+esc(f.name.replace(/\.docx$/i,''))+'</h2>'+row(downloadPair(j),'<a href="'+pdf+'" target="_blank" rel="noopener">'+t('Open PDF','افتحي الـ PDF')+'</a>')+'<iframe title="PDF" src="'+pdf+'"></iframe>')
+ }
+ const content='<iframe title="PDF" src="'+url(j)+'#page='+(p+1)+'"></iframe>'
  popup('<h2 dir="auto">'+esc(f.name)+'</h2><a class="btn primary" href="'+encodeURI(url(j))+'" download="'+esc(f.name)+'">'+t('Download','تحميل')+'</a><br><br>'+content)
 }
-const sectionNames=()=>({course:t('By unit','حسب الوحدة'),lecture:title(2),lab:title(3),answers:t('Solutions','الحلول'),guides:t('Revision','المراجعة'),exam:t('Past exams','امتحانات سابقة'),ref:t('References','المراجع'),saved:t('Saved','المحفوظات'),recent:t('Recent','الأخيرة')})
+const sectionNames=()=>({course:t('By unit','حسب الوحدة'),notes:t('Study notes','المذكرات'),lecture:title(2),lab:title(3),answers:t('Solutions','الحلول'),guides:t('Revision','المراجعة'),exam:t('Past exams','امتحانات سابقة'),ref:t('References','المراجع'),saved:t('Saved','المحفوظات'),recent:t('Recent','الأخيرة')})
 function libSwitch(v){
  category=v;libUnit=0;libFormat='';searchText='';openFolder='';library()
 }
@@ -18,12 +29,12 @@ function library(){
  const groups=sectionNames()
  if(!files.length)return show(row(link(11,title(11)),link(7,title(7)),link(6,title(6)))+'<h2>'+title(2)+'</h2>'+courseShelf(false)+'<h2>'+title(3)+'</h2>'+courseShelf(true)+'<p>'+t('Original course files are in the local copy.','ملفات الجامعة الأصلية في النسخة المحلية.')+'</p>')
  const last=Number.isInteger(s.opened)&&files[s.opened]?s.opened:null
- show('<div class="libTop"><div><strong>'+t('Find your study materials','كل حاجة للمذاكرة في مكان واحد')+'</strong><small>'+t('10 lectures · 10 labs · 5 revision guides','١٠ محاضرات · ١٠ لابات · ٥ ملخصات للمراجعة')+'</small><input type="search" id="search" aria-label="'+t('Search','بحث')+'" value="'+esc(searchText)+'" placeholder="'+t('Search files, topics or slide text…','ابحثي باسم الملف أو الموضوع أو بكلمة في السلايد…')+'" oninput="searchText=this.value;results()"></div>'+hardwareArt(0)+'</div>'+
+ show('<div class="libTop"><div><strong>'+t('Downloads','التحميلات')+'</strong><small>'+t('10 lectures · 10 labs · 5 revision guides','١٠ محاضرات · ١٠ لابات · ٥ ملخصات للمراجعة')+'</small><input type="search" id="search" aria-label="'+t('Search','بحث')+'" value="'+esc(searchText)+'" placeholder="'+t('Search files, topics or slide text…','ابحثي باسم الملف أو الموضوع أو بكلمة في السلايد…')+'" oninput="searchText=this.value;results()"></div>'+hardwareArt(0)+'</div>'+
  '<nav class="libTabs">'+Object.entries(groups).map(([v,x])=>btn(x,'libSwitch("'+v+'")',category===v?'primary':'')).join('')+'</nav>'+
  '<details class="libFilter" '+(libUnit||libFormat||layout||s.az?'open':'')+'><summary>'+t('Filter, sort & download','فلترة وترتيب وتحميل')+'</summary><div class="libControls">'+row('<select aria-label="Unit" onchange="libUnit=+this.value;results()">'+choices([t('All units','كل الوحدات'),...units.map((_,i)=>i+1+' · '+label(i,category==='lab'||category==='answers'))],libUnit)+'</select>',
- '<select aria-label="Format" onchange="libFormat=this.value;results()">'+['','PDF','English','Masry','Word'].map((x,i)=>'<option value="'+x+'" '+(libFormat===x?'selected':'')+'>'+[t('All formats','كل الصيغ'),'PDF','Word · English','Word · مصري','Word'][i]+'</option>').join('')+'</select>',
+ '<select aria-label="Format" onchange="libFormat=this.value;results()">'+['','Original','English','Masry','Word'].map((x,i)=>'<option value="'+x+'" '+(libFormat===x?'selected':'')+'>'+[t('All formats','كل الصيغ'),t('Original PDFs','ملفات PDF الأصلية'),'Notes · English','مذكرات · مصري','Word'][i]+'</option>').join('')+'</select>',
  btn(s.az?t('Course order','ترتيب المادة'):'A–Z','s.az=!s.az;save();library()'),btn(layout?t('List','قائمة'):t('Grid','كروت'),'layout=!layout;library()'))+'<a href="local/Notes.zip" download>↓ '+t('All notes','كل الملخصات')+'</a></div></details>'+
- '<div id="results"></div>')
+ '<div id="results"></div>'+studyProgress())
  results()
 }
 function bookmarkFile(j,el){
@@ -43,10 +54,11 @@ function results(){
  let pageHit=term?f.pages.findIndex(x=>norm(x).includes(term)):-1
  let match=!term||pageHit>=0||norm([caption,topic,f.name,k,kind,sectionNames()[group],num||'',num?JSON.stringify(chapters[(lab?'P':'L')+num]):''].join(' ')).includes(term)
  return {j,k,f,group,num,kind,caption,pageHit,match,lab}
- }).filter(x=>x.match&&(!libUnit||x.num===libUnit)&&(!libFormat||x.kind===libFormat||libFormat==='Word'&&x.f.url)&&(category==='course'||category===x.group||category==='lab'&&x.group==='answers'||category==='saved'&&s.stars['f'+x.j]||category==='recent'&&history.includes(x.j)))
+ }).filter(x=>x.match&&(!libUnit||x.num===libUnit)&&(!libFormat||libFormat==='Original'&&!x.f.url||x.kind===libFormat||libFormat==='Word'&&x.f.url)&&(category==='course'||category==='notes'&&x.f.url||category===x.group||category==='lab'&&x.group==='answers'||category==='saved'&&s.stars['f'+x.j]||category==='recent'&&history.includes(x.j)))
  entries.sort((a,b)=>category==='recent'?history.indexOf(a.j)-history.indexOf(b.j):s.az?a.f.name.localeCompare(b.f.name):(a.num||11)-(b.num||11)||Number(a.lab)-Number(b.lab)||Number(!!a.f.url)-Number(!!b.f.url)||a.j-b.j)
  const resource=({f,k,j,caption,kind,num,pageHit,lab})=>{
  let saved=!!s.stars['f'+j],lang=kind==='Masry'?' · مصري':kind==='English'?' · EN':''
+ if(f.url)return '<div class="libFile noteFile"><button class="fav" aria-label="'+t('Save','حفظ')+'" aria-pressed="'+saved+'" onclick="bookmarkFile('+j+',this)">'+(saved?'★':'☆')+'</button><button class="fileName" onclick="preview('+j+')"><strong dir="auto">'+esc(caption)+lang+'</strong><small dir="ltr">'+(num?k+' · ':'')+'PDF + Word</small></button>'+downloadPair(j)+'</div>'
  let size=f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.ceil(f.size/1024)+' KB'
  return '<div class="libFile"><span class="fileType '+(f.url?'doc':'')+'">'+(f.url?'DOC':'PDF')+'</span><button class="fileName" title="'+esc(f.name)+'" onclick="preview('+j+','+Math.max(0,pageHit)+')"><strong dir="auto">'+esc(caption)+lang+'</strong><small><bdi>'+(num?k+' · ':'')+size+(pageHit>=0?' · p.'+(pageHit+1):'')+'</bdi>'+(j===37?t(' · Same file as CA Final 2023/24',' · مطابق لملف CA Final 2023/24'):'')+'</small></button><button class="fav" aria-label="'+t('Save','حفظ')+'" aria-pressed="'+saved+'" onclick="bookmarkFile('+j+',this)">'+(saved?'★':'☆')+'</button><a class="dl" aria-label="'+t('Download','تحميل')+' '+esc(f.name)+'" onclick="rememberFile('+j+')" href="'+encodeURI(url(j))+'" download="'+esc(f.name)+'">↓</a></div>'
  }
