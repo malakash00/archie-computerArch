@@ -21,6 +21,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
+      - name: Wait for the Pages archive to become visible
+        run: sleep 45
       - uses: actions/deploy-pages@v4
         id: pages
 
