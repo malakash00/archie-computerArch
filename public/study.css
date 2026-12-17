@@ -146,3 +146,28 @@ dialog .deskGrid>*{display:flex;align-items:center;justify-content:start;gap:11p
 dialog .deskGrid>*:is(:hover,:focus-visible){background:#fff3bb;border-color:#252248;color:#252248}
 .light main:has(>.deskBanner) #view>.card{box-shadow:0 4px 0 #dfe4ff;border:1px solid #d7dcf3;border-radius:21px}
 @media(max-width:520px){dialog:has(.deskGrid){padding:10px}.deskGrid{gap:6px}dialog .deskGrid>*{font-size:13px;gap:6px;padding:7px 5px}.deskGrid span{width:27px;height:29px;font-size:15px}.deskBanner p{font-size:14px}.deskBanner{padding:12px}.deskBanner .deskArt{width:29%}}
+.light body{background-color:#f7f8ff;background-image:radial-gradient(#7778b216 1px,transparent 1px);background-size:21px 21px}
+body .studioHero{border:2px solid #27234a;box-shadow:0 5px #27234a;background:linear-gradient(113deg,#d5eaff,#e6deff 58%,#ffdfed);color:#211e48;border-radius:26px}
+body .studioHero:before{background:radial-gradient(#36226121 1px,transparent 1.5px) 0 0/16px 16px}
+body .studioHero :is(h1,p,.semester){color:#211e48}
+body .studioHero .start{color:white;background:#4135ae;box-shadow:0 3px #242148;border:2px solid #242148}
+body .studioHero .start:hover{background:#292278}
+.heroBuddy{position:absolute;inset-inline-end:5%;top:50%;transform:translateY(-50%);width:37%;display:grid;justify-items:center;gap:14px;text-align:center}
+.heroBuddy .deskArt{width:100%;max-width:325px;direction:ltr}
+.heroBuddy b{background:#fff4b5;border:2px solid #29284e;box-shadow:2px 3px #29284e;padding:6px 14px;border-radius:18px;transform:rotate(-3deg)}
+.unitBuddy{display:flex;align-items:center;justify-content:space-between;gap:8px;background:radial-gradient(#36226117 1px,transparent 1.4px) 0 0/16px 16px,#cfe7ff;padding:6px 20px;margin:10px 0 18px;border:2px solid #252248;box-shadow:0 4px #252248;border-radius:20px}
+[data-view="3"] .unitBuddy{background-color:#ccf7df}
+.unitBuddy h1{color:#252248!important;margin:0;font-size:clamp(19px,3vw,31px)}
+.unitBuddy .deskArt{width:min(25%,118px);flex:none;direction:ltr}
+.light body :is(.courseShelf,.shelves) a.btn{background:linear-gradient(120deg,#fff 10%,var(--surface));border:1.6px solid #373354;box-shadow:0 3px #373354}
+.light body :is(.courseShelf,.shelves) a.btn:nth-child(4n){--surface:#ffe1d0;--accent:#a83926}
+.light .courseShelf .unitNo{color:#252248;align-self:flex-start;background:var(--surface);border-radius:12px;padding:5px 10px}
+.light body :is(.card,.folder){border-radius:21px;border-color:#d0d4ef;box-shadow:0 3px #e0e3fa}
+.light body .study .tip{background:#fff5c6;color:#382947;border-radius:15px}
+.light body .libTop{background:#f0eaff;color:#292448;border:1px solid #bcb2ec}
+.light body .libTop :is(strong,small){color:#292448}
+.light body header{border-bottom:2px solid #dedffa}
+.light body :is(button.primary,a.primary){box-shadow:0 3px #262252}
+body.reading .unitBuddy{display:none}
+@media(max-width:740px){.heroBuddy b{display:none}.heroBuddy{width:29%;top:18px;inset-inline-end:2%;transform:none}body .studioHero{padding:23px 17px}body .studioHero h1{font-size:clamp(29px,7.5vw,42px)}body .studioHero .semester{font-size:12px}body .studioHero p{max-width:100%}.unitBuddy{padding:8px 12px}}
+@media(prefers-reduced-motion:no-preference){.heroBuddy:hover .deskArt,.unitBuddy:hover .deskArt{transform:rotate(5deg)}.heroBuddy .deskArt,.unitBuddy .deskArt{transition:transform .22s ease}}

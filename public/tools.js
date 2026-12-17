@@ -16,7 +16,7 @@ function libSwitch(v){
 }
 function library(){
  const groups=sectionNames()
- if(!files.length)return show(card(t('Private resources are in your local copy','ملفات الجامعة في النسخة المحلية'),row(link(2,title(2)),link(3,title(3)),link(11,title(11)))))
+ if(!files.length)return show(row(link(11,title(11)),link(7,title(7)),link(6,title(6)))+'<h2>'+title(2)+'</h2>'+courseShelf(false)+'<h2>'+title(3)+'</h2>'+courseShelf(true)+'<p>'+t('Original course files are in the local copy.','ملفات الجامعة الأصلية في النسخة المحلية.')+'</p>')
  const last=Number.isInteger(s.opened)&&files[s.opened]?s.opened:null
  show('<div class="libTop"><div><strong>'+t('Find your study materials','كل حاجة للمذاكرة في مكان واحد')+'</strong><small>'+t('10 lectures · 10 labs · 5 revision guides','١٠ محاضرات · ١٠ لابات · ٥ ملخصات للمراجعة')+'</small><input type="search" id="search" aria-label="'+t('Search','بحث')+'" value="'+esc(searchText)+'" placeholder="'+t('Search files, topics or slide text…','ابحثي باسم الملف أو الموضوع أو بكلمة في السلايد…')+'" oninput="searchText=this.value;results()"></div>'+hardwareArt(0)+'</div>'+
  '<nav class="libTabs">'+Object.entries(groups).map(([v,x])=>btn(x,'libSwitch("'+v+'")',category===v?'primary':'')).join('')+'</nav>'+

@@ -28,6 +28,11 @@ function studioHeader(){
 }
 function deskData(i){
  return ({
+ 0:['#cfeaff','A+','Let’s get those bits in order.','يلا نرتّب الـ bits اللي في دماغنا.'],
+ 2:['#c9e5ff','01','One slide at a time. No buffer overflow.','سلايد سلايد، بلاش نعمل Buffer Overflow.'],
+ 3:['#bbf4d9','⚡','Run it, trace it, find the sneaky bit.','شغّلي الكود وشوفي البِت الشقية راحت فين.'],
+ 5:['#ffe2b0','☆','Wrong answers are free hints.','كل غلطة بتدّيكي تلميح ببلاش.'],
+ 10:['#ffdaea','≡','A cache for your study materials.','كل حاجة في الـ Cache، وفّرنا عليكي المشوار.'],
  1:['#c6f5e3','↗','One stop at a time. Even buses need a route.','محطة محطة، حتى الـ Bus محتاج خريطة.'],
  4:['#cceaff','01','Try a switch. The chips are insured.','جرّبي الزرار، إحنا مأمّنين على الشيبس.'],
  6:['#ffe4ac','?','Make a guess before you peek.','خمّني الأول، الإجابة مش هتطير.'],
@@ -86,13 +91,13 @@ function launchpad(){
 function courseShelf(l){
  return '<div class="grid courseShelf">'+units.map((u,j)=>{
  let k=(l?'P':'L')+(j+1),n=s.reading?.[k],total=pageCounts[k]
- return link(page+'/'+j,'<span class="unitNo">'+glyph(l?3:2)+' '+t(l?'Lab ':'Lecture ',l?'لاب ':'محاضرة ')+'<bdi>'+String(j+1).padStart(2,'0')+'</bdi></span><strong>'+label(j,l)+'</strong><small>'+(s.done[k]?t('✓ Completed','✓ خلصت'):n?t('Resume at page ','كمّلي من صفحة ')+n:t(total+' pages',total+' صفحة'))+'<b>'+t('→','←')+'</b></small>')
+ return link((l?3:2)+'/'+j,'<span class="unitNo">'+glyph(l?3:2)+' '+t(l?'Lab ':'Lecture ',l?'لاب ':'محاضرة ')+'<bdi>'+String(j+1).padStart(2,'0')+'</bdi></span><strong>'+label(j,l)+'</strong><small>'+(s.done[k]?t('✓ Completed','✓ خلصت'):n?t('Resume at page ','كمّلي من صفحة ')+n:t(total+' pages',total+' صفحة'))+'<b>'+t('→','←')+'</b></small>')
  }).join('')+'</div>'
 }
 
 function resumeHero(){
  const route=s.last||'2/'+next(),r=route.split('/'),l=r[0]==='3',i=+r[1],k=(l?'P':'L')+(i+1),n=s.reading?.[k]||1
- return '<section class="studioHero"><div class="semester"><i></i><bdi>26CSCI10I</bdi>　/　'+t('Fall 2026','خريف ٢٠٢٦')+'</div><h1>'+t('Computer<br>Architecture','معمارية<br>الحاسب')+'</h1><p>'+t(l?'Lab ':'Lecture ',l?'لاب ':'محاضرة ')+(i+1)+' · '+label(i,l)+(s.last?' · '+t('Page ','صفحة ')+n:'')+'</p>'+link(r.slice(0,2).join('/')+'/0/'+n,'▶　'+(s.last?t('Continue studying','كمّلي المذاكرة'):t('Start studying','ابدئي المذاكرة')),'start')+'</section>'+launchpad()
+ return '<section class="studioHero"><div class="heroBuddy">'+deskArt(0)+(s.serious?'':'<b>'+t(deskData(0)[2],deskData(0)[3])+'</b>')+'</div><div class="semester"><i></i><bdi>26CSCI10I</bdi>　/　'+t('Fall 2026','خريف ٢٠٢٦')+'</div><h1>'+t('Computer<br>Architecture','معمارية<br>الحاسب')+'</h1><p>'+t(l?'Lab ':'Lecture ',l?'لاب ':'محاضرة ')+(i+1)+' · '+label(i,l)+(s.last?' · '+t('Page ','صفحة ')+n:'')+'</p>'+link(r.slice(0,2).join('/')+'/0/'+n,'▶　'+(s.last?t('Continue studying','كمّلي المذاكرة'):t('Start studying','ابدئي المذاكرة')),'start')+'</section>'+launchpad()
 }
 function studioLayout(){
  document.body.classList.remove('hide')
@@ -139,7 +144,7 @@ clearInterval(auto);clearInterval(timer);clearInterval(clock);[page,id,mode]=(lo
 document.body.classList.toggle('lesson',page===2||page===3);document.documentElement.lang=t('en','ar');document.documentElement.dir=t('ltr','rtl');document.documentElement.className=(s.light?'light':'')+(s.violet?' violet':'')
 $('header').innerHTML=studioHeader()
 $('footer').innerHTML=btn('◷ <span id="time"></span>','focusBox()')+btn('✧ ARCHIE','ask(selected)','primary')
-main.innerHTML=(deskData(page)?deskBanner(page):page?'<h1>'+title(page)+'</h1>':'')+'<div id="view"></div>'
+main.innerHTML=(!page||([2,3].includes(page)&&id>=0)?'':deskData(page)?deskBanner(page):page?'<h1>'+title(page)+'</h1>':'')+'<div id="view"></div>'
 ;[home,road,shelf,shelf,sim,practice,questions,cards,exam,tutor,library,formulas,mistakes,awards,planner,settings][page]();studioLayout();crossLinks();formatInputs()
 tick()
 }
@@ -155,7 +160,7 @@ let l=page===3,k=(l?'P':'L')+(id+1),i=id,u=units[i]
 if(!u)return show(courseShelf(l))
 s.last=page+'/'+i+'/'+mode;s.recent=[k,...s.recent.filter(x=>x!==k)].slice(0,4);save()
 let reference=files.map((f,j)=>[f,j]).filter(([f])=>f.k===k||l&&f.k==='S'+(i+1)),qs=l?labSet(i+1):bank.filter(q=>q.i===i)
-show('<div class="tag">'+k+' · '+(l?'Lecture '+related[i]:'pp. 1–'+pageCounts[k])+' · ~'+(l?25:35)+' min</div><h1>'+label(i,l)+'</h1>'+row(...[t('Learn','شرح'),t('Revise','مراجعة'),t('Exam','امتحان')].map((x,j)=>link(page+'/'+i+'/'+j,x,j===mode?'primary':'')))+'<br>'+
+show('<div class="tag">'+k+' · '+(l?'Lecture '+related[i]:'pp. 1–'+pageCounts[k])+' · ~'+(l?25:35)+' min</div><div class="unitBuddy"><h1>'+label(i,l)+'</h1>'+deskArt(page)+'</div>'+row(...[t('Learn','شرح'),t('Revise','مراجعة'),t('Exam','امتحان')].map((x,j)=>link(page+'/'+i+'/'+j,x,j===mode?'primary':'')))+'<br>'+
 (!mode?studyReader(k,i,l):'')+(mode===2?card(t('Generated practice','تدريب مولّد'),btn(t('Start quiz','ابدئي الاختبار'),'startQuiz('+JSON.stringify(qs.map(q=>q.id))+',8,0)','primary')+pre(u[8])):
 card(t('Goal · explain and apply','الهدف · افهمي وطبقي')+' '+(l?u[3]:u[0]),'<p class="big">'+u[(l?9:5)+s.ar]+'</p>'+(!mode&&!l?'<p>'+u[9+s.ar]+'</p>':'')+(l?'':pre(u[7]))+pre(l?worked[i][0]:u[8])+(l?'<details><summary>'+t('Predict first · show answer','توقعي الناتج وبعدين افتحي الحل')+'</summary>'+pre(worked[i][1])+'</details>':'')+row(btn(t('Explain more simply','بسّطيها'),l?'popup(chapters["'+k+'"][0][3+s.ar])':'simple('+i+')'),link('4/'+i,title(4)),btn('✧ ARCHIE','ask('+(l?'worked':'units')+'['+i+'][0])')))+(l?grid(chapters[k].map(g=>card(g[1+s.ar],g[3+s.ar]))):grid([11,14,17,20].map(j=>card(u[j],u[j+1+s.ar]))))+card(t('Quick check','سؤال سريع'),question(qs[0])))+
 card(t('Study materials','مصادر المذاكرة'),row(...reference.map(([f,j])=>btn(esc(f.name),'preview('+j+')')))+ '<br>'+row(l?unitLink(related[i]-1):row(unitLink(i,true),i===5?unitLink(7,true):''),link('7/'+i,title(7)),btn(s.done[k]?'✓ '+t('Completed','خلصت'):t('Mark complete','خلصت الجزء ده'),'complete("'+k+'")','primary'))))
