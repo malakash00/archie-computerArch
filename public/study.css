@@ -130,3 +130,19 @@ html:not(.light) .unitNo{color:var(--a)}
 .libFilter[open]{padding-bottom:12px}
 .libTop{padding-block:19px}.libTop .art{width:125px}
 @media(max-width:660px){.libTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0}.libTabs button{font-size:.8rem;padding:6px 3px}.libTop small{display:none}.libTop input{margin-top:10px}.libCount{padding:4px 2px}.libFile .fileName{font-size:14px}.libTop{padding:14px}.libTop strong{font-size:18px}}
+.deskBanner{display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:24px;padding:10px clamp(16px,4vw,42px);margin:0 0 21px;background:radial-gradient(#36226116 1px,transparent 1.4px) 0 0/16px 16px,var(--paper);border:2px solid #28234c;box-shadow:0 4px #28234c;color:#211e48}
+.deskBanner h1,.deskBanner p{color:#211e48!important;margin:0!important;text-align:start;letter-spacing:normal}
+.deskBanner h1{font-size:clamp(22px,3vw,34px);line-height:1.4}
+.deskBanner p{font-size:16px;line-height:1.6;font-weight:500}
+.deskBanner .deskArt{width:min(32%,190px);flex:none;height:auto;direction:ltr}
+dialog:has(.deskGrid){width:min(720px,95vw);max-height:92dvh;overflow:auto;padding:18px}
+dialog .deskBanner{padding:6px 18px;margin-block:10px 15px}
+dialog .deskArt{max-width:132px}
+.deskLabel{margin:13px 0 7px;font-size:16px}
+.deskGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+dialog .deskGrid>*{display:flex;align-items:center;justify-content:start;gap:11px;padding:8px 11px;white-space:normal;text-align:start;background:var(--card);color:var(--fg);border:1px solid #8983ba69;border-radius:15px;line-height:1.4;font-size:15px;font-weight:650}
+.deskGrid span{border:1.6px solid #252248;box-shadow:1px 2px #252248;border-radius:10px;display:grid;place-items:center;width:34px;height:34px;color:#242148;flex:none;font:bold 18px system-ui;transform:rotate(-5deg)}
+.deskGrid>*:nth-child(even) span{transform:rotate(6deg)}
+dialog .deskGrid>*:is(:hover,:focus-visible){background:#fff3bb;border-color:#252248;color:#252248}
+.light main:has(>.deskBanner) #view>.card{box-shadow:0 4px 0 #dfe4ff;border:1px solid #d7dcf3;border-radius:21px}
+@media(max-width:520px){dialog:has(.deskGrid){padding:10px}.deskGrid{gap:6px}dialog .deskGrid>*{font-size:13px;gap:6px;padding:7px 5px}.deskGrid span{width:27px;height:29px;font-size:15px}.deskBanner p{font-size:14px}.deskBanner{padding:12px}.deskBanner .deskArt{width:29%}}

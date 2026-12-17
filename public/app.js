@@ -26,8 +26,49 @@ function studioHeader(){
  const active=[0,2,3,5,10],names=[t('Home','الرئيسية'),title(2),title(3),t('Practice','التدريب'),title(10)]
  return '<div class="studioBar"><a class="wordmark" href="#0" dir="ltr">'+glyph(4)+'Archie</a><nav>'+active.map((x,j)=>'<a href="#'+x+'" '+(page===x?'aria-current="page"':'')+'>'+names[j]+'</a>').join('')+'</nav><div class="utilities">'+btn(t('More','المزيد')+' ⋯','moreTools()')+btn(t('مصري','English'),'keepState()')+btn(s.light?'☾':'☀','s.light=!s.light;save();render()')+'</div></div>'
 }
+function deskData(i){
+ return ({
+ 1:['#c6f5e3','↗','One stop at a time. Even buses need a route.','محطة محطة، حتى الـ Bus محتاج خريطة.'],
+ 4:['#cceaff','01','Try a switch. The chips are insured.','جرّبي الزرار، إحنا مأمّنين على الشيبس.'],
+ 6:['#ffe4ac','?','Make a guess before you peek.','خمّني الأول، الإجابة مش هتطير.'],
+ 7:['#ffcfde','A','Fetch the answer from memory. Then flip.','اعملي Fetch من دماغك قبل ما تقلبي الكارت.'],
+ 8:['#e2d9ff','◷','Deep breath. Your CPU has got this.','خدي نفس، الـ CPU بتاعك قدّها.'],
+ 9:['#b9f1f6','…','Ask the question you almost skipped.','اسألي السؤال اللي قلتي عليه هفهمه بعدين.'],
+ 11:['#fff0a5','Σ','Check the units. Nanoseconds are sneaky.','خلي بالك من الوحدات، النانو ثانية بتستخبى.'],
+ 12:['#ffd6c4','!','Bugs found. Debugging skills unlocked.','لقينا الـ Bug، نصلحه سوا؟'],
+ 13:['#ffe591','★','Small wins count. Even one bit.','كل إنجاز بيتحسب، حتى لو bit واحدة.'],
+ 14:['#c9f3cf','✓','Schedule a break for the cooling fan.','احجزي بريك لمروحة التبريد اللي في دماغك.'],
+ 15:['#dadfff','⚙','Tune your study setup. No screwdriver needed.','ظبّطي المذاكرة على مزاجك، من غير مفك.'],
+ 16:['#ffcfd0','◷','One task. No context switching.','مهمة واحدة، بلاش Context Switch دلوقتي.'],
+ 17:['#ded4ff','✦','Pick a tool. I brought the snacks.','اختاري أداة، أنا جبت السناكس.']
+ })[i]
+}
+function deskArt(i){
+ const [bg,mark]=deskData(i)
+ return `<svg aria-hidden="true" viewBox="0 0 190 114" class="deskArt" fill="none" stroke="#252248" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+ <ellipse cx="91" cy="103" rx="74" ry="6" fill="#29254e" opacity=".13" stroke="none"/>
+ <path d="M7 36h17M15 27v18M166 80h14m-7-7v14M38 10l7 6" />
+ <g transform="rotate(${i%2?-6:5} 88 64)">
+ <path d="M69 83v15l-15 4M105 83v15l15 4M52 65Q26 92 21 62M124 69q26 7 27-24" stroke-width="5"/>
+ <rect x="46" y="28" width="90" height="60" rx="13" fill="#9285eb"/>
+ <rect x="40" y="23" width="90" height="61" rx="13" fill="#fff9e7"/>
+ <rect x="48" y="31" width="74" height="39" rx="10" fill="#29284e"/>
+ <path stroke="#97fff1" stroke-width="4" d="M68 44v8m33-8${i%2?'v8':'l-6 4 6 4'}M78 54q7 10 14 0"/>
+ <path d="M55 77h14"/><circle cx="115" cy="77" r="2" fill="#ff826a"/>
+ <path fill="#ff9066" d="M65 23Q68-4 96 10l15 13Z"/><path d="M89 23h29"/>
+ </g><g transform="rotate(10 151 31)"><rect x="130" y="9" width="45" height="43" rx="12" fill="white"/><text x="152" y="39" text-anchor="middle" fill="#29284e" stroke="none" font-size="23" font-weight="900">${mark}</text></g>
+ <path d="M27 75l4 9 9 2-8 6-1 9-7-6-10 2 4-10-5-8 10 1Z" fill="#ffd949"/></svg>`
+}
+function deskBanner(i){
+ const [bg,,en,ar]=deskData(i)
+ return '<div class="deskBanner" style="--paper:'+bg+'"><div><h1>'+(i===17?t('Study tools','أدوات المذاكرة'):i===16?t('Focus timer','مؤقت التركيز'):title(i))+'</h1>'+(s.serious?'':'<p>'+t(en,ar)+'</p>')+'</div>'+deskArt(i)+'</div>'
+}
 function moreTools(){
- popup('<div class="toolList">'+[1,4,6,7,8,9,11,12,13,14,15].map(i=>link(i,glyph(i)+title(i))).join('')+btn('◷ '+t('Timer','المؤقت'),'focusBox()')+'</div>')
+ const sections=[[t('Explore','استكشاف'),1,4,9,11],[t('Test yourself','اختبري نفسك'),6,7,8,12],[t('Plan & track','تنظيم ومتابعة'),14,16,13,15]]
+ popup(deskBanner(17)+sections.map(([name,...ids])=>'<h3 class="deskLabel">'+name+'</h3><div class="deskGrid">'+ids.map(i=>{
+ const [bg,mark]=deskData(i),face='<span style="background:'+bg+'">'+mark+'</span>'
+ return i===16?btn(face+t('Timer','المؤقت'),'focusBox()'):link(i,face+title(i))
+ }).join('')+'</div>').join(''))
 }
 function hardwareArt(j){
  const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
@@ -98,7 +139,7 @@ clearInterval(auto);clearInterval(timer);clearInterval(clock);[page,id,mode]=(lo
 document.body.classList.toggle('lesson',page===2||page===3);document.documentElement.lang=t('en','ar');document.documentElement.dir=t('ltr','rtl');document.documentElement.className=(s.light?'light':'')+(s.violet?' violet':'')
 $('header').innerHTML=studioHeader()
 $('footer').innerHTML=btn('◷ <span id="time"></span>','focusBox()')+btn('✧ ARCHIE','ask(selected)','primary')
-main.innerHTML=(page?'<h1>'+title(page)+'</h1>':'')+'<div id="view"></div>'
+main.innerHTML=(deskData(page)?deskBanner(page):page?'<h1>'+title(page)+'</h1>':'')+'<div id="view"></div>'
 ;[home,road,shelf,shelf,sim,practice,questions,cards,exam,tutor,library,formulas,mistakes,awards,planner,settings][page]();studioLayout();crossLinks();formatInputs()
 tick()
 }
