@@ -13,3 +13,4 @@ Use this directory as the repository root. Include .github/workflows/publish.yml
 5. Open ARCHIE tutor and enter ACCESS_TOKEN in the private code box. Only select remember on a personal browser. A signed session lasts seven days. Browser storage is shared with other projects on the same origin. Use a dedicated GitHub account for Pages if other projects on that origin are untrusted. Forget device clears this browser's saved session. Rotate ACCESS_TOKEN and redeploy to invalidate all sessions.
 
 Only trusted maintainers should have write access. Pushing to main triggers deployment. The site is public and the tutor is private. Online questions send the question and selected context through Cloudflare to Groq. Local search stays in the browser.
+Without all four secrets, the workflow publishes study pages with local search only. Rerun it after configuring secrets.

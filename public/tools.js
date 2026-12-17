@@ -79,7 +79,7 @@ function tutorLogin(){
  if(localStorage.getItem(tutorSession()))return btn(t('Forget this device','تسجيل الخروج'),'localStorage.removeItem(tutorSession());this.outerHTML=tutorLogin()')
  return '<label>'+t('Private tutor code (never a Groq key)','كود المدرس الخاص، مش مفتاح Groq')+' <input id="tutorCode" type="password" autocomplete="current-password"></label><label><input type="checkbox" id="rememberTutor"> '+t('Remember for 7 days on this device','افتكريني على الجهاز ده ٧ أيام')+'</label>'
 }
-function chat(){return card('✧ ARCHIE','<p>'+t('Local search by default. Online sends your question and up to three short extracts to Groq.','البحث محلي. لو اخترتي أونلاين هنبعت السؤال ولحد ٣ مقتطفات قصيرة لـ Groq.')+'</p><div id="tutorLogin">'+tutorLogin()+'</div><textarea id="ask" aria-label="Question" dir="auto"></textarea>'+row(btn(t('Find locally','بحث محلي'),'respond(false)','primary'),btn(t('Ask online','اسألي أونلاين'),'respond(true)'))+'<div id="response" aria-live="polite"></div>')}
+function chat(){return card('✧ ARCHIE','<p>'+t('Local search by default. Online sends your question and up to three short extracts to Groq.','البحث محلي. لو اخترتي أونلاين هنبعت السؤال ولحد ٣ مقتطفات قصيرة لـ Groq.')+'</p><div id="tutorLogin">'+tutorLogin()+'</div><textarea id="ask" aria-label="Question" dir="auto"></textarea>'+row(btn(t('Find locally','بحث محلي'),'respond(false)','primary'),window.ARCHIE_ENDPOINT?btn(t('Ask online','اسألي أونلاين'),'respond(true)'):'<small>'+t('Online tutor pending setup','المدرس الأونلاين لسه محتاج تفعيل')+'</small>')+'<div id="response" aria-live="polite"></div>')}
 function ask(x){if(page!==9)popup(chat());$('#ask').value=x||'';$('#ask').focus()}
 async function respond(online){
 let q=$('#ask').value.trim().slice(0,1200),r=$('#response');if(!q)return
@@ -122,6 +122,7 @@ addEventListener('pagehide',save)
 addEventListener('hashchange',()=>{dialog.close();if(innerWidth<=900)document.body.classList.remove('hide');render();scrollTo(0,0)})
 document.addEventListener('selectionchange',()=>{let x=String(getSelection()).trim();if(x)selected=x.slice(0,1200)})
 render()
+
 
 
 
